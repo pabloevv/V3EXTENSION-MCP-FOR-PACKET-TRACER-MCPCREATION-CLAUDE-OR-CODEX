@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "devices": {
+    "PC-PT": {
+      "label": "PC",
+      "ports_catalog": "pc_fast_ethernet"
+    },
+    "2960-24TT": {
+      "label": "Cisco 2960-24TT",
+      "ports_catalog": "switch_2960_24tt"
+    },
+    "2911": {
+      "label": "Cisco 2911",
+      "ports_catalog": "router_2911"
+    }
+  }
+}

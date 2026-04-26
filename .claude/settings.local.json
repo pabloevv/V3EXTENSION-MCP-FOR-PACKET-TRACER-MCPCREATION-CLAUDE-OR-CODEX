@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:tutorials.ptnetacad.net)",
+      "WebFetch(domain:raw.githubusercontent.com)"
+    ]
+  }
+}

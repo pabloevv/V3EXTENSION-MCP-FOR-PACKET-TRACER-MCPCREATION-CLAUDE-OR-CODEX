@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "cables": {
+    "copper_straight_through": {
+      "label": "Copper Straight-Through"
+    },
+    "copper_cross_over": {
+      "label": "Copper Cross-Over"
+    },
+    "serial_dce": {
+      "label": "Serial DCE"
+    }
+  }
+}

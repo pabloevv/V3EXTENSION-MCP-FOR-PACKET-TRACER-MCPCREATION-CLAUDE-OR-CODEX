@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>MCP Bridge</title>
+    <link rel="stylesheet" href="bridge_ui.css">
+</head>
+<body>
+    <div class="app-shell">
+        <div class="header">
+            <div>
+                <div class="eyebrow">Cisco Packet Tracer</div>
+                <h1>MCP Bridge</h1>
+                <p class="subtitle">Debug-safe MVP UI. If this window opens, custom interface works.</p>
+            </div>
+            <div class="status-panel">
+                <div class="status-label">Status</div>
+                <div id="connectionStatus" class="status-pill disconnected">Disconnected</div>
+            </div>
+        </div>
+
+        <div class="server-row">
+            <label for="serverUrl">Local server</label>
+            <input id="serverUrl" type="text" value="http://127.0.0.1:37000" readonly>
+        </div>
+
+        <div class="actions">
+            <button id="connectButton" type="button">Connect</button>
+            <button id="disconnectButton" type="button">Disconnect</button>
+            <button id="clearLogButton" type="button">Clear Log</button>
+            <button id="refreshButton" type="button">Refresh Status</button>
+        </div>
+
+        <div class="info-card">
+            <div><strong>WebView:</strong> loaded</div>
+            <div><strong>Polling:</strong> <span id="pollingState">starting</span></div>
+            <div><strong>Last error:</strong> <span id="lastError">none</span></div>
+        </div>
+
+        <div class="log-card">
+            <div class="log-title">Bridge Log</div>
+            <pre id="logOutput">UI booting...</pre>
+        </div>
+    </div>
+    <script src="bridge_ui.js"></script>
+</body>
+</html>

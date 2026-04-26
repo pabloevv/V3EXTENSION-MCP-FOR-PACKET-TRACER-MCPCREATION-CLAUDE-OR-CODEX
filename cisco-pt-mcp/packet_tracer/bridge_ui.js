@@ -1,0 +1,195 @@
+var POLL_INTERVAL_MS = 1000;
+var serverUrl = "http://127.0.0.1:37000";
+var pollingStarted = false;
+
+function byId(id) {
+    return document.getElementById(id);
+}
+
+function setText(id, text) {
+    byId(id).innerText = text;
+}
+
+function setConnectedState(connected) {
+    var pill = byId("connectionStatus");
+    if (connected) {
+        pill.className = "status-pill connected";
+        pill.innerText = "Connected";
+    } else {
+        pill.className = "status-pill disconnected";
+        pill.innerText = "Disconnected";
+    }
+}
+
+function appendLines(lines) {
+    byId("logOutput").innerText = lines.join("\n");
+}
+
+function setError(text) {
+    setText("lastError", text || "none");
+}
+
+function renderStatus(payload) {
+    setConnectedState(Boolean(payload.connected));
+    setError(payload.last_error || "none");
+
+    if (payload.log) {
+        var lines = [];
+        for (var i = 0; i < payload.log.length; i++) {
+            var entry = payload.log[i];
+            var line = "[" + entry.ts + "] " + entry.level + " " + entry.message;
+            if (entry.data) {
+                line += " " + JSON.stringify(entry.data);
+            }
+            lines.push(line);
+        }
+
+        if (lines.length === 0) {
+            lines.push("No log entries yet.");
+        }
+
+        appendLines(lines);
+    }
+}
+
+function httpRequest(method, path, body, callback) {
+    var xhr = new XMLHttpRequest();
+    xhr.open(method, serverUrl + path, true);
+    xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4) {
+            return;
+        }
+
+        var payload = null;
+        try {
+            payload = xhr.responseText ? JSON.parse(xhr.responseText) : {};
+        } catch (error) {
+            payload = { status: "error", message: "Bad JSON response: " + String(error) };
+        }
+
+        callback(payload, xhr.status);
+    };
+
+    xhr.onerror = function () {
+        callback({ status: "error", message: "HTTP request failed" }, 0);
+    };
+
+    try {
+        xhr.send(body ? JSON.stringify(body) : "");
+    } catch (error) {
+        callback({ status: "error", message: String(error) }, 0);
+    }
+}
+
+function refreshStatus() {
+    httpRequest("GET", "/bridge/status", null, function (payload, statusCode) {
+        if (statusCode !== 200) {
+            setError("GET /bridge/status failed");
+            return;
+        }
+        renderStatus(payload);
+    });
+}
+
+function connectBridge() {
+    httpRequest("POST", "/bridge/connect", { source: "packet-tracer-ui" }, function (payload, statusCode) {
+        if (statusCode !== 200) {
+            setError("POST /bridge/connect failed");
+            return;
+        }
+        renderStatus(payload);
+    });
+}
+
+function disconnectBridge() {
+    httpRequest("POST", "/bridge/disconnect", { source: "packet-tracer-ui" }, function (payload, statusCode) {
+        if (statusCode !== 200) {
+            setError("POST /bridge/disconnect failed");
+            return;
+        }
+        renderStatus(payload);
+    });
+}
+
+function clearLog() {
+    httpRequest("POST", "/bridge/clear-log", {}, function (payload, statusCode) {
+        if (statusCode !== 200) {
+            setError("POST /bridge/clear-log failed");
+            return;
+        }
+        renderStatus({ connected: false, log: [] });
+        refreshStatus();
+    });
+}
+
+function completeOperation(resultPayload) {
+    httpRequest("POST", "/queue/result", {
+        operation_id: resultPayload.operation_id,
+        ok: resultPayload.ok,
+        result: resultPayload.result,
+        error: resultPayload.error
+    }, function (payload, statusCode) {
+        if (statusCode !== 200) {
+            setError("POST /queue/result failed");
+            return;
+        }
+        if (payload.status === "error") {
+            setError(payload.message || "queue/result error");
+        }
+        refreshStatus();
+    });
+}
+
+function handleQueuePayload(payload) {
+    if (!payload.connected || !payload.operation) {
+        return;
+    }
+
+    webView.ipcCallAsync("getWebViewId", function (webViewId) {
+        $se("invokeIpcOperation", webViewId, function (resultPayload) {
+            completeOperation(resultPayload);
+        }, payload.operation.id, payload.operation.type, payload.operation.payload);
+    });
+}
+
+function pollQueue() {
+    httpRequest("GET", "/queue/next", null, function (payload, statusCode) {
+        if (statusCode !== 200) {
+            setError("GET /queue/next failed");
+            return;
+        }
+        handleQueuePayload(payload);
+    });
+}
+
+function startPolling() {
+    if (pollingStarted) {
+        return;
+    }
+
+    pollingStarted = true;
+    setText("pollingState", "running");
+
+    setInterval(function () {
+        refreshStatus();
+        pollQueue();
+    }, POLL_INTERVAL_MS);
+}
+
+function bindEvents() {
+    byId("connectButton").onclick = connectBridge;
+    byId("disconnectButton").onclick = disconnectBridge;
+    byId("clearLogButton").onclick = clearLog;
+    byId("refreshButton").onclick = refreshStatus;
+}
+
+function boot() {
+    setText("pollingState", "booted");
+    setError("none");
+    bindEvents();
+    refreshStatus();
+    startPolling();
+}
+
+boot();

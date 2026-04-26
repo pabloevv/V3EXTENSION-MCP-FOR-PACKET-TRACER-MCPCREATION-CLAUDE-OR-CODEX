@@ -1,0 +1,138 @@
+body {
+    margin: 0;
+    font-family: "Segoe UI", sans-serif;
+    background: linear-gradient(160deg, #eef4fb 0%, #d7e4f5 100%);
+    color: #0d1b2a;
+}
+
+.app-shell {
+    padding: 20px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    margin-bottom: 20px;
+}
+
+.eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #46637f;
+}
+
+h1 {
+    margin: 4px 0 0;
+    font-size: 28px;
+}
+
+.status-panel {
+    text-align: right;
+}
+
+.subtitle {
+    margin: 8px 0 0;
+    color: #46637f;
+}
+
+.status-label {
+    font-size: 12px;
+    color: #46637f;
+    margin-bottom: 6px;
+}
+
+.status-pill {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-weight: 700;
+}
+
+.status-pill.connected {
+    background: #d9f6e5;
+    color: #166534;
+}
+
+.status-pill.disconnected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.server-row {
+    margin-bottom: 18px;
+}
+
+.server-row label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.server-row input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #9bb3ca;
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: #f8fbff;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+button {
+    border: 0;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-weight: 700;
+    background: #17324d;
+    color: #ffffff;
+}
+
+#disconnectButton {
+    background: #8b1e3f;
+}
+
+#clearLogButton {
+    background: #445c73;
+}
+
+.log-card {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid #c3d3e3;
+    border-radius: 18px;
+    padding: 16px;
+}
+
+.info-card {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid #c3d3e3;
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 18px;
+    display: grid;
+    gap: 8px;
+}
+
+.log-title {
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+#logOutput {
+    margin: 0;
+    min-height: 360px;
+    max-height: 360px;
+    overflow: auto;
+    padding: 12px;
+    border-radius: 12px;
+    background: #0f172a;
+    color: #d9e9ff;
+    white-space: pre-wrap;
+}
