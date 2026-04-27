@@ -2,6 +2,7 @@ var POLL_INTERVAL_MS = 1000;
 var serverUrl = "http://127.0.0.1:37000";
 var pollingStarted = false;
 var BRIDGE_UI_VERSION = "2026-04-26-v3";
+var prettyLogEnabled = false;
 
 function byId(id) {
     return document.getElementById(id);
@@ -38,11 +39,18 @@ function renderStatus(payload) {
         var lines = [];
         for (var i = 0; i < payload.log.length; i++) {
             var entry = payload.log[i];
-            var line = "[" + entry.ts + "] " + entry.level + " " + entry.message;
+            var line = "[" + entry.ts + "] " + entry.level + "\n" + entry.message;
             if (entry.data) {
-                line += " " + JSON.stringify(entry.data);
+                if (prettyLogEnabled) {
+                    line += "\n" + JSON.stringify(entry.data, null, 2);
+                } else {
+                    line += " " + JSON.stringify(entry.data);
+                }
             }
             lines.push(line);
+            if (prettyLogEnabled) {
+                lines.push("");
+            }
         }
 
         if (lines.length === 0) {
@@ -167,7 +175,7 @@ function handleQueuePayload(payload) {
             operation_id: payload.operation.operation_id
         });
 
-        $se("invokeIpcOperationNoCallback", webViewId, payload.operation.operation_id, payload.operation.operation_type, payload.operation.payload);
+        $se("invokeIpcOperationNoCallback", webViewId, payload.operation.operation_id, payload.operation.operation_type, JSON.stringify(payload.operation.payload || {}));
     });
 }
 
@@ -222,6 +230,14 @@ function bindEvents() {
     byId("disconnectButton").onclick = disconnectBridge;
     byId("clearLogButton").onclick = clearLog;
     byId("refreshButton").onclick = refreshStatus;
+    byId("toggleLogFormatButton").onclick = toggleLogFormat;
+}
+
+function toggleLogFormat() {
+    prettyLogEnabled = !prettyLogEnabled;
+    byId("logFormatStatus").innerText = prettyLogEnabled ? "Pretty" : "Compact";
+    byId("toggleLogFormatButton").innerText = prettyLogEnabled ? "Compact Log" : "Pretty Log";
+    refreshStatus();
 }
 
 function boot() {

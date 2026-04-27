@@ -122,7 +122,19 @@ button {
 
 .log-title {
     font-weight: 700;
+}
+
+.log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     margin-bottom: 10px;
+}
+
+.log-format-status {
+    font-size: 12px;
+    color: #46637f;
+    font-weight: 700;
 }
 
 #logOutput {
@@ -135,4 +147,5 @@ button {
     background: #0f172a;
     color: #d9e9ff;
     white-space: pre-wrap;
+    line-height: 1.45;
 }

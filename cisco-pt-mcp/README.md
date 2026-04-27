@@ -198,6 +198,7 @@ Active now:
 - `pt_add_device`
 - `pt_connect_devices`
 - `pt_configure_pc_ip`
+- `pt_ping`
 - `pt_send_cli_commands`
 - `pt_validate`
 - `pt_export_topology`
@@ -221,7 +222,8 @@ ipc.network().getDeviceCount()
 Returns:
 
 - device count
-- link count
+- extracted usable link count
+- raw Packet Tracer link count
 - devices with model, type, coordinates, ports
 - links with endpoint names and ports
 
@@ -252,14 +254,58 @@ Validated inputs:
 
 ### `pt_configure_pc_ip`
 
-Validated IPv4 config:
+Validated host config:
 
 - device name
 - model
-- IP
-- subnet mask
+- `dhcp: true` for DHCP
+- or static `ip_address` + `subnet_mask`
 - optional gateway
 - optional DNS
+
+Example DHCP:
+
+```json
+{
+  "device_name": "PC1",
+  "device_model": "PC-PT",
+  "dhcp": true
+}
+```
+
+Example static:
+
+```json
+{
+  "device_name": "PC1",
+  "device_model": "PC-PT",
+  "ip_address": "192.168.10.10",
+  "subnet_mask": "255.255.255.0",
+  "default_gateway": "192.168.10.1",
+  "dns_server": "8.8.8.8"
+}
+```
+
+### `pt_ping`
+
+Validated ping fields:
+
+- source device
+- optional source port
+- destination IP
+- optional count
+- optional timeout
+- optional wait
+
+Example:
+
+```json
+{
+  "source_device": "PC1",
+  "destination_ip": "192.168.10.1",
+  "count": 4
+}
+```
 
 ### `pt_send_cli_commands`
 

@@ -29,6 +29,7 @@
             <button id="disconnectButton" type="button">Disconnect</button>
             <button id="clearLogButton" type="button">Clear Log</button>
             <button id="refreshButton" type="button">Refresh Status</button>
+            <button id="toggleLogFormatButton" type="button">Pretty Log</button>
         </div>
 
         <div class="info-card">
@@ -38,7 +39,10 @@
         </div>
 
         <div class="log-card">
-            <div class="log-title">Bridge Log</div>
+            <div class="log-header">
+                <div class="log-title">Bridge Log</div>
+                <div id="logFormatStatus" class="log-format-status">Compact</div>
+            </div>
             <pre id="logOutput">UI booting...</pre>
         </div>
     </div>

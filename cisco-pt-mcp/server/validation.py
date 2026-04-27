@@ -62,6 +62,27 @@ class CatalogValidator:
             raise ValidationError("invalid_device_name", "Device name must not be empty")
         return name
 
+    def ensure_device_name_available(self, device_name: str, topology: dict[str, Any]) -> None:
+        existing = [device["name"] for device in topology.get("devices", [])]
+        if device_name in existing:
+            raise ValidationError(
+                "duplicate_device_name",
+                f"Device name already exists: {device_name}",
+                {"device_name": device_name, "existing_device_names": existing},
+            )
+
+    def ensure_device_name_present_once(self, device_name: str, topology: dict[str, Any]) -> dict[str, Any]:
+        matches = [device for device in topology.get("devices", []) if device.get("name") == device_name]
+        if len(matches) == 0:
+            raise ValidationError("device_not_found", f"Device not found: {device_name}", {"device_name": device_name})
+        if len(matches) > 1:
+            raise ValidationError(
+                "duplicate_device_name",
+                f"Multiple devices share the name {device_name}",
+                {"device_name": device_name, "match_count": len(matches)},
+            )
+        return matches[0]
+
     def validate_port(self, model: str, port_name: str) -> str:
         device_meta = self.get_device_meta(model)
         port_catalog_name = device_meta["ports_catalog"]
@@ -94,6 +115,43 @@ class CatalogValidator:
         except (TypeError, ValueError) as exc:
             raise ValidationError("invalid_coordinate", f"Invalid {axis} coordinate", {"axis": axis, "value": value}) from exc
         return number
+
+    def validate_module_plan(self, model: str, modules: Any) -> list[dict[str, Any]]:
+        if modules is None:
+            return []
+        if not isinstance(modules, list):
+            raise ValidationError("invalid_module_plan", "physical_modules must be an array")
+        validated: list[dict[str, Any]] = []
+        used_slots: set[int] = set()
+        device_meta = self.get_device_meta(model)
+        allowed_modules = device_meta.get("supported_modules")
+        for item in modules:
+            if not isinstance(item, dict):
+                raise ValidationError("invalid_module_plan", "Each physical module entry must be an object")
+            module_id = str(item.get("module_id", "")).strip()
+            if not module_id:
+                raise ValidationError("invalid_module_plan", "module_id is required for each physical module entry")
+            try:
+                slot_index = int(item.get("slot_index"))
+            except (TypeError, ValueError) as exc:
+                raise ValidationError("invalid_module_plan", "slot_index must be an integer", {"module_id": module_id}) from exc
+            if slot_index < 0:
+                raise ValidationError("invalid_module_plan", "slot_index must be >= 0", {"module_id": module_id, "slot_index": slot_index})
+            if slot_index in used_slots:
+                raise ValidationError("duplicate_module_slot", f"Duplicate module slot index: {slot_index}", {"slot_index": slot_index})
+            if allowed_modules is not None and module_id not in allowed_modules:
+                raise ValidationError(
+                    "unsupported_module",
+                    f"Module {module_id} is not allowed for model {model}",
+                    {"model": model, "module_id": module_id, "supported_modules": allowed_modules},
+                )
+            used_slots.add(slot_index)
+            validated.append({
+                "module_id": module_id,
+                "slot_index": slot_index,
+                "remove_existing": bool(item.get("remove_existing", True)),
+            })
+        return validated
 
 
 def validate_ipv4(value: str, field_name: str) -> str:
