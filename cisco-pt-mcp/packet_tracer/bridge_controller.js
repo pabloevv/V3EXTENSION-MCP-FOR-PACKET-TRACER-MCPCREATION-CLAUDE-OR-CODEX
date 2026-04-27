@@ -3,6 +3,8 @@ var bridgeWebView = null;
 var bridgeWebViewId = "";
 var BRIDGE_UI_VERSION = "2026-04-26-v3";
 var pendingPingOperations = {};
+var pendingTerminalPings = {};
+var pendingSimplePings = {};
 
 function main() {
     var menu = ipc.appWindow().getMenuBar().getExtensionsPopupMenu();
@@ -374,31 +376,167 @@ function invokeIpcOperationNoCallback(webViewId, operationId, operationType, pay
         }
 
         if (operationType === "ping") {
-            var pingDevice = ipc.network().getDevice(parsedPayload.source_device);
+            var pingTrace = [];
+            var sourceName = parsedPayload.source_device;
+            var pingDevice = ipc.network().getDevice(sourceName);
             if (!pingDevice) {
-                dispatchResultToWebView(webView, operationId, false, {}, "Device not found: " + parsedPayload.source_device);
+                dispatchResultToWebView(webView, operationId, false, {}, "Source device not found: " + sourceName);
                 return;
             }
-            var icmp = pingDevice.getProcess("ICMP");
-            if (!icmp) {
-                dispatchResultToWebView(webView, operationId, false, {}, "ICMP process not available on device: " + parsedPayload.source_device);
+            pingTrace.push("source resolved: " + sourceName);
+
+            var destIp = parsedPayload.destination_ip;
+            var destDevName = parsedPayload.destination_device;
+            if (!destIp && destDevName) {
+                var destDev = ipc.network().getDevice(destDevName);
+                if (!destDev) {
+                    dispatchResultToWebView(webView, operationId, false, {}, "Destination device not found: " + destDevName);
+                    return;
+                }
+                destIp = resolveDeviceIp(destDev, parsedPayload.destination_port);
+                if (!destIp) {
+                    dispatchResultToWebView(webView, operationId, false, {}, "Could not resolve IP from destination device: " + destDevName);
+                    return;
+                }
+                pingTrace.push("destination IP " + destIp + " resolved from device " + destDevName);
+            } else if (destIp) {
+                pingTrace.push("using explicit destination_ip: " + destIp);
+            } else {
+                dispatchResultToWebView(webView, operationId, false, {}, "Ping requires destination_device or destination_ip");
                 return;
             }
-            var pingId = icmp.createPingProcess(parsedPayload.destination_ip, parsedPayload.count, parsedPayload.timeout_ms, parsedPayload.wait_ms, parsedPayload.source_port);
-            var pingProcess = icmp.getPingProcess(pingId);
-            if (!pingProcess) {
-                dispatchResultToWebView(webView, operationId, false, {}, "Unable to create ping process");
+
+            if (destDevName) {
+                var simplePduWidget = ipc.appWindow().getUserCreatedPDU();
+                if (simplePduWidget) {
+                    pingTrace.push("simple PDU mode selected");
+                    try {
+                        simplePduWidget.registerEvent("simplePduAdded", null, onSimplePduAdded);
+                    } catch (error) {
+                    }
+                    pendingSimplePings[operationId] = {
+                        webView: webView,
+                        operation_id: operationId,
+                        source_device: sourceName,
+                        source_port: parsedPayload.source_port,
+                        destination_device: destDevName,
+                        destination_ip: destIp,
+                        count: parsedPayload.count || 4,
+                        trace: pingTrace,
+                        created_at: nowMs()
+                    };
+                    pingTrace.push("calling addSimplePdu(" + sourceName + ", " + destDevName + ")");
+                    var addPduResult = simplePduWidget.addSimplePdu(sourceName, destDevName);
+                    pingTrace.push("addSimplePdu returned: " + String(addPduResult));
+                    if (addPduResult !== 0) {
+                        delete pendingSimplePings[operationId];
+                        dispatchResultToWebView(webView, operationId, false, {}, "addSimplePdu failed: " + String(addPduResult));
+                        return;
+                    }
+                    return;
+                }
+                pingTrace.push("simple PDU widget unavailable; falling back");
+            }
+
+            var pingCmd = "ping " + destIp;
+            var pingCount = parsedPayload.count || 4;
+            var pingTimeoutMs = parsedPayload.timeout_ms || 1000;
+            var pingWaitMs = parsedPayload.wait_ms || 250;
+            if (isHostPingDevice(pingDevice)) {
+                pingTrace.push("host ping mode selected");
+                pingTrace.push("entering command: " + pingCmd);
+                try {
+                    var directResponse = pingDevice.enterCommand(pingCmd, "");
+                    var directOutput = extractCommandResponseText(directResponse);
+                    var directReceived = extractPingReceivedCount(directOutput);
+                    var directSent = extractPingSentCount(directOutput, pingCount);
+                    var directSuccess = directReceived > 0 || directOutput.indexOf("Reply from") >= 0 || directOutput.indexOf("Success rate is") >= 0;
+                    pingTrace.push("device.enterCommand completed");
+                    dispatchResultToWebView(webView, operationId, true, {
+                        source_device: sourceName,
+                        source_port: parsedPayload.source_port,
+                        destination_device: destDevName,
+                        destination_ip: destIp,
+                        sent: directSent,
+                        received: directReceived,
+                        total: directSent,
+                        success: directSuccess,
+                        output: directOutput,
+                        trace: pingTrace,
+                        finalized_via: "device_enter_command"
+                    }, "");
+                    return;
+                } catch (error) {
+                    pingTrace.push("device.enterCommand failed: " + String(error));
+                    pingTrace.push("falling back to terminal mode");
+                }
+            }
+
+            var terminalLine = getPingTerminalLine(pingDevice);
+            if (!terminalLine) {
+                dispatchResultToWebView(webView, operationId, false, {}, "No terminal line available for ping on device: " + sourceName);
                 return;
             }
-            pendingPingOperations[String(pingProcess.getId())] = {
+            var terminalKey = String(terminalLine.getOwnerDevice().getName()) + "|" + String(terminalLine.getName());
+            pingTrace.push("terminal acquired: " + terminalKey);
+            if (pendingTerminalPings[terminalKey]) {
+                dispatchResultToWebView(webView, operationId, false, {}, "Another terminal ping is already running on device: " + sourceName);
+                return;
+            }
+            var ctx = {
                 webView: webView,
                 operation_id: operationId,
-                source_device: parsedPayload.source_device,
+                source_device: sourceName,
                 source_port: parsedPayload.source_port,
-                destination_ip: parsedPayload.destination_ip
+                destination_device: destDevName,
+                destination_ip: destIp,
+                count: pingCount,
+                output: "",
+                completed: false,
+                terminal_key: terminalKey,
+                terminal_name: String(terminalLine.getName()),
+                trace: pingTrace
             };
-            pingProcess.registerEvent("donePing", null, onPingProcessDone);
-            pingProcess.start();
+            pendingTerminalPings[terminalKey] = ctx;
+            terminalLine.registerEvent("outputWritten", null, onTerminalPingOutputWritten);
+            terminalLine.registerEvent("commandEnded", null, onTerminalPingCommandEnded);
+            try {
+                terminalLine.flush(200);
+            } catch (error) {
+            }
+            pingTrace.push("entering command: " + pingCmd);
+            terminalLine.enterCommand(pingCmd);
+
+            var maxWaitMs = pingCount * (pingTimeoutMs + pingWaitMs) + 3000;
+            try {
+                terminalLine.flush(maxWaitMs);
+            } catch (error) {
+                pingTrace.push("flush error: " + String(error));
+            }
+
+            if (!ctx.completed) {
+                pingTrace.push("commandEnded never fired; finalizing via flush fallback");
+                cleanupTerminalPingHandlers(terminalLine);
+                var fbOutput = ctx.output || "";
+                var fbReceived = extractPingReceivedCount(fbOutput);
+                var fbSent = extractPingSentCount(fbOutput, pingCount);
+                var fbSuccess = fbReceived > 0 || fbOutput.indexOf("Reply from") >= 0 || fbOutput.indexOf("Success rate is") >= 0;
+                ctx.completed = true;
+                delete pendingTerminalPings[terminalKey];
+                dispatchResultToWebView(webView, operationId, true, {
+                    source_device: ctx.source_device,
+                    source_port: ctx.source_port,
+                    destination_device: ctx.destination_device,
+                    destination_ip: ctx.destination_ip,
+                    sent: fbSent,
+                    received: fbReceived,
+                    total: fbSent,
+                    success: fbSuccess,
+                    output: fbOutput,
+                    trace: pingTrace,
+                    finalized_via: "flush_fallback"
+                }, "");
+            }
             return;
         }
 
@@ -556,6 +694,259 @@ function onPingProcessDone(src, args) {
         dispatchResultToWebView(context.webView, context.operation_id, false, {}, String(error));
     }
     delete pendingPingOperations[pingId];
+}
+
+function onSimplePduAdded(src, traffic) {
+    var operationId = findPendingSimplePingOperation(traffic);
+    if (!operationId) {
+        return;
+    }
+    var context = pendingSimplePings[operationId];
+    if (!context) {
+        return;
+    }
+    var statusValue = safeTrafficStatus(traffic);
+    var trace = context.trace || [];
+    trace.push("simplePduAdded fired");
+    trace.push("traffic status: " + statusValue);
+    dispatchResultToWebView(context.webView, context.operation_id, true, {
+        source_device: context.source_device,
+        source_port: context.source_port,
+        destination_device: context.destination_device,
+        destination_ip: context.destination_ip,
+        success: isTrafficStatusSuccessful(statusValue),
+        traffic_status: statusValue,
+        traffic_type: safeTrafficType(traffic),
+        trace: trace,
+        finalized_via: "simple_pdu"
+    }, "");
+    delete pendingSimplePings[operationId];
+}
+
+function getPingTerminalLine(device) {
+    try {
+        if (device.getCommandPrompt) {
+            return device.getCommandPrompt();
+        }
+    } catch (error) {
+    }
+    try {
+        if (device.getCommandLine) {
+            return device.getCommandLine();
+        }
+    } catch (error) {
+    }
+    return null;
+}
+
+function findPendingSimplePingOperation(traffic) {
+    var srcName = "";
+    var dstName = "";
+    try {
+        srcName = String(traffic.getSourceDevice());
+    } catch (error) {
+        srcName = "";
+    }
+    try {
+        dstName = String(traffic.getDestinationDevice());
+    } catch (error) {
+        dstName = "";
+    }
+    var operationId = "";
+    for (operationId in pendingSimplePings) {
+        if (!pendingSimplePings.hasOwnProperty(operationId)) {
+            continue;
+        }
+        var ctx = pendingSimplePings[operationId];
+        if (ctx.source_device === srcName && ctx.destination_device === dstName) {
+            return operationId;
+        }
+    }
+    return "";
+}
+
+function safeTrafficStatus(traffic) {
+    try {
+        return String(traffic.getStatus());
+    } catch (error) {
+        return "unknown";
+    }
+}
+
+function safeTrafficType(traffic) {
+    try {
+        return String(traffic.getTrafficTypeString());
+    } catch (error) {
+        return "";
+    }
+}
+
+function isTrafficStatusSuccessful(statusValue) {
+    var normalized = String(statusValue).toLowerCase();
+    return normalized === "successful" || normalized === "success" || normalized === "0";
+}
+
+function isHostPingDevice(device) {
+    var model = "";
+    var typeCode = -1;
+    try {
+        model = String(device.getModel());
+    } catch (error) {
+        model = "";
+    }
+    try {
+        typeCode = device.getType();
+    } catch (error) {
+        typeCode = -1;
+    }
+    return (
+        model === "PC-PT" ||
+        model === "Laptop-PT" ||
+        model === "Server-PT" ||
+        typeCode === 8 ||
+        typeCode === 9 ||
+        typeCode === 18
+    );
+}
+
+function extractCommandResponseText(response) {
+    if (response === null || response === undefined) {
+        return "";
+    }
+    if (typeof response === "string") {
+        return response;
+    }
+    try {
+        if (response.second !== undefined && response.second !== null) {
+            return String(response.second);
+        }
+    } catch (error) {
+    }
+    try {
+        return String(response);
+    } catch (error) {
+    }
+    return "";
+}
+
+function onTerminalPingOutputWritten(src, newOutput, isDebug, cursorPositionFromEnd) {
+    var terminalKey = String(src.getOwnerDevice().getName()) + "|" + String(src.getName());
+    if (!pendingTerminalPings[terminalKey]) {
+        return;
+    }
+    if (isDebug === true) {
+        return;
+    }
+    pendingTerminalPings[terminalKey].output += String(newOutput);
+}
+
+function onTerminalPingCommandEnded(src, inputCommand, status) {
+    var terminalKey = String(src.getOwnerDevice().getName()) + "|" + String(src.getName());
+    if (!pendingTerminalPings[terminalKey]) {
+        return;
+    }
+    var context = pendingTerminalPings[terminalKey];
+    if (String(inputCommand).indexOf("ping ") !== 0) {
+        return;
+    }
+    if (context.completed) {
+        return;
+    }
+    cleanupTerminalPingHandlers(src);
+    var output = context.output || "";
+    var received = extractPingReceivedCount(output);
+    var sent = extractPingSentCount(output, context.count);
+    var success = received > 0 || output.indexOf("Reply from") >= 0 || output.indexOf("Success rate is") >= 0;
+    var trace = context.trace || [];
+    trace.push("commandEnded fired with status " + String(status));
+    context.completed = true;
+    dispatchResultToWebView(context.webView, context.operation_id, status === 0, {
+        source_device: context.source_device,
+        source_port: context.source_port,
+        destination_device: context.destination_device,
+        destination_ip: context.destination_ip,
+        sent: sent,
+        received: received,
+        total: sent,
+        success: success,
+        command_status: status,
+        output: output,
+        trace: trace,
+        finalized_via: "command_ended"
+    }, status === 0 ? "" : "Ping command failed");
+    delete pendingTerminalPings[terminalKey];
+}
+
+function resolveDeviceIp(device, portNameHint) {
+    if (!device) {
+        return null;
+    }
+    if (portNameHint) {
+        try {
+            var hintedPort = device.getPort(portNameHint);
+            var hintedIp = hintedPort && hintedPort.getIpAddress ? String(hintedPort.getIpAddress()) : "";
+            if (hintedIp && hintedIp !== "0.0.0.0") {
+                return hintedIp;
+            }
+        } catch (error) {
+        }
+    }
+    try {
+        var portNames = device.getPorts();
+        var i = 0;
+        for (i = 0; i < portNames.length; i++) {
+            var p = null;
+            try {
+                p = device.getPort(portNames[i]);
+            } catch (error) {
+                p = null;
+            }
+            if (!p || !p.getIpAddress) {
+                continue;
+            }
+            var ip = String(p.getIpAddress());
+            if (ip && ip !== "0.0.0.0") {
+                return ip;
+            }
+        }
+    } catch (error) {
+    }
+    return null;
+}
+
+function cleanupTerminalPingHandlers(terminalLine) {
+    try {
+        terminalLine.unregisterEvent("outputWritten", null, onTerminalPingOutputWritten);
+    } catch (error) {
+    }
+    try {
+        terminalLine.unregisterEvent("commandEnded", null, onTerminalPingCommandEnded);
+    } catch (error) {
+    }
+}
+
+function extractPingReceivedCount(output) {
+    var successMarks = output.match(/!/g);
+    if (successMarks && successMarks.length > 0) {
+        return successMarks.length;
+    }
+    var replyMatches = output.match(/Reply from/g);
+    if (replyMatches && replyMatches.length > 0) {
+        return replyMatches.length;
+    }
+    var successRateMatch = output.match(/\((\d+)\/(\d+)\)/);
+    if (successRateMatch && successRateMatch.length >= 3) {
+        return parseInt(successRateMatch[1], 10);
+    }
+    return 0;
+}
+
+function extractPingSentCount(output, fallbackCount) {
+    var successRateMatch = output.match(/\((\d+)\/(\d+)\)/);
+    if (successRateMatch && successRateMatch.length >= 3) {
+        return parseInt(successRateMatch[2], 10);
+    }
+    return fallbackCount || 4;
 }
 
 function isInfrastructureDevice(deviceName, deviceModel, deviceType) {

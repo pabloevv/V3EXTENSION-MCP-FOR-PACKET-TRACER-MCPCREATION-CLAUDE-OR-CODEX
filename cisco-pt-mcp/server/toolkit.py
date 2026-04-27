@@ -1,9 +1,25 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Any, Callable
 
+from .advanced import (
+    ACLApplicationSpec,
+    ACLRuleSpec,
+    ACLSpec,
+    AccessPortSpec,
+    DHCPPoolSpec,
+    RouterSubinterfaceSpec,
+    TrunkPortSpec,
+    VLANSpec,
+    build_acl_config,
+    build_capabilities,
+    build_campus_vlan_dhcp_acl_iot_template,
+    build_dhcp_pool_config,
+    build_router_on_a_stick_config,
+    build_vlan_switch_config,
+)
 from .bridge_state import BridgeState
 from .catalog import Catalogs
 from .results import ok
@@ -42,11 +58,89 @@ class PacketTracerTools:
                 input_schema={"type": "object", "properties": {}, "additionalProperties": False},
                 handler=self._check_connection,
             ),
+            "pt_get_capabilities": ToolDefinition(
+                name="pt_get_capabilities",
+                description="Return advanced topology generation capabilities and runtime limitations.",
+                input_schema={"type": "object", "properties": {}, "additionalProperties": False},
+                handler=self._get_capabilities,
+            ),
             "pt_get_device_count": ToolDefinition(
                 name="pt_get_device_count",
                 description="Execute ipc.network().getDeviceCount() through the Packet Tracer bridge.",
                 input_schema={"type": "object", "properties": {}, "additionalProperties": False},
                 handler=self._get_device_count,
+            ),
+            "pt_generate_vlan_config": ToolDefinition(
+                name="pt_generate_vlan_config",
+                description="Generate reusable switch VLAN, access-port, trunk-port, and management configuration.",
+                input_schema={
+                    "type": "object",
+                    "properties": {
+                        "switch_name": {"type": "string"},
+                        "vlans": {"type": "array", "items": {"type": "object"}},
+                        "access_ports": {"type": "array", "items": {"type": "object"}},
+                        "trunk_ports": {"type": "array", "items": {"type": "object"}},
+                        "management_ip": {"type": "string"},
+                        "management_mask": {"type": "string"},
+                        "management_gateway": {"type": "string"},
+                        "management_vlan_id": {"type": "integer"},
+                    },
+                    "required": ["switch_name", "vlans"],
+                    "additionalProperties": False,
+                },
+                handler=self._generate_vlan_config,
+            ),
+            "pt_generate_router_on_a_stick": ToolDefinition(
+                name="pt_generate_router_on_a_stick",
+                description="Generate router-on-a-stick subinterface configuration.",
+                input_schema={
+                    "type": "object",
+                    "properties": {
+                        "router_name": {"type": "string"},
+                        "subinterfaces": {"type": "array", "items": {"type": "object"}},
+                    },
+                    "required": ["router_name", "subinterfaces"],
+                    "additionalProperties": False,
+                },
+                handler=self._generate_router_on_a_stick,
+            ),
+            "pt_generate_dhcp_pools": ToolDefinition(
+                name="pt_generate_dhcp_pools",
+                description="Generate router DHCP pool and excluded-address configuration.",
+                input_schema={
+                    "type": "object",
+                    "properties": {"pools": {"type": "array", "items": {"type": "object"}}},
+                    "required": ["pools"],
+                    "additionalProperties": False,
+                },
+                handler=self._generate_dhcp_pools,
+            ),
+            "pt_generate_acl_config": ToolDefinition(
+                name="pt_generate_acl_config",
+                description="Generate standard or extended ACL configuration with wildcard masks and interface attachment.",
+                input_schema={
+                    "type": "object",
+                    "properties": {"acls": {"type": "array", "items": {"type": "object"}}},
+                    "required": ["acls"],
+                    "additionalProperties": False,
+                },
+                handler=self._generate_acl_config,
+            ),
+            "pt_create_topology_from_template": ToolDefinition(
+                name="pt_create_topology_from_template",
+                description="Generate an advanced topology template plan for future Packet Tracer execution.",
+                input_schema={
+                    "type": "object",
+                    "properties": {
+                        "template": {"type": "string"},
+                        "name": {"type": "string"},
+                        "parameters": {"type": "object"},
+                        "execute": {"type": "boolean"},
+                    },
+                    "required": ["template"],
+                    "additionalProperties": False,
+                },
+                handler=self._create_topology_from_template,
             ),
             "pt_add_device": ToolDefinition(
                 name="pt_add_device",
@@ -162,18 +256,20 @@ class PacketTracerTools:
             ),
             "pt_ping": ToolDefinition(
                 name="pt_ping",
-                description="Run an ICMP ping from one Packet Tracer device to a destination IP.",
+                description="Run an ICMP ping from one Packet Tracer source device toward a destination device or destination IP.",
                 input_schema={
                     "type": "object",
                     "properties": {
                         "source_device": {"type": "string"},
                         "source_port": {"type": "string"},
+                        "destination_device": {"type": "string"},
+                        "destination_port": {"type": "string"},
                         "destination_ip": {"type": "string"},
                         "count": {"type": "integer", "minimum": 1},
                         "timeout_ms": {"type": "integer", "minimum": 100},
                         "wait_ms": {"type": "integer", "minimum": 0},
                     },
-                    "required": ["source_device", "destination_ip"],
+                    "required": ["source_device"],
                     "additionalProperties": False,
                 },
                 handler=self._ping,
@@ -201,9 +297,7 @@ class PacketTracerTools:
                 description="Run connection and topology consistency checks against current workspace.",
                 input_schema={
                     "type": "object",
-                    "properties": {
-                        "checks": {"type": "array", "items": {"type": "string"}},
-                    },
+                    "properties": {"checks": {"type": "array", "items": {"type": "string"}}},
                     "additionalProperties": False,
                 },
                 handler=self._validate_topology,
@@ -231,11 +325,16 @@ class PacketTracerTools:
         status = self.bridge_state.status()
         return ok(
             "Bridge connection status retrieved",
-            data={
-                "connected": status["connected"],
-                "bridge": self._bridge_metadata(),
-            },
+            data={"connected": status["connected"], "bridge": self._bridge_metadata()},
             connected=status["connected"],
+            bridge=self._bridge_metadata(),
+        )
+
+    def _get_capabilities(self, _: dict[str, Any]) -> dict[str, Any]:
+        return ok(
+            "Advanced capabilities retrieved",
+            data=build_capabilities(),
+            connected=self.bridge_state.status()["connected"],
             bridge=self._bridge_metadata(),
         )
 
@@ -250,23 +349,150 @@ class PacketTracerTools:
             bridge=self._bridge_metadata(),
         )
 
-    def _get_topology(self, _: dict[str, Any]) -> dict[str, Any]:
-        result = self._queue_operation("get_topology", {})
+    def _generate_vlan_config(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        switch_name = self.validator.validate_device_name(str(arguments["switch_name"]))
+        vlans = [self._parse_vlan_spec(item) for item in arguments["vlans"]]
+        access_ports = [self._parse_access_port_spec(item) for item in arguments.get("access_ports", [])]
+        trunk_ports = [self._parse_trunk_port_spec(item) for item in arguments.get("trunk_ports", [])]
+        management_ip = validate_ipv4(str(arguments["management_ip"]), "management_ip") if arguments.get("management_ip") else None
+        management_mask = validate_subnet_mask(str(arguments["management_mask"])) if arguments.get("management_mask") else None
+        management_gateway = validate_ipv4(str(arguments["management_gateway"]), "management_gateway") if arguments.get("management_gateway") else None
+        management_vlan_id = int(arguments["management_vlan_id"]) if arguments.get("management_vlan_id") is not None else None
+        commands = build_vlan_switch_config(
+            hostname=switch_name,
+            vlans=vlans,
+            access_ports=access_ports,
+            trunk_ports=trunk_ports,
+            management_ip=management_ip,
+            management_mask=management_mask,
+            management_gateway=management_gateway,
+            management_vlan_id=management_vlan_id,
+        )
         return ok(
-            "Topology retrieved from Packet Tracer",
-            data=result,
-            connected=True,
+            "VLAN configuration generated",
+            data={
+                "switch_name": switch_name,
+                "vlans": [asdict(vlan) for vlan in vlans],
+                "access_ports": [asdict(port) for port in access_ports],
+                "trunk_ports": [asdict(port) for port in trunk_ports],
+                "commands": commands,
+            },
             bridge=self._bridge_metadata(),
         )
 
-    def _clear_workspace(self, _: dict[str, Any]) -> dict[str, Any]:
-        result = self._queue_operation("clear_workspace", {}, timeout_seconds=120.0)
+    def _generate_router_on_a_stick(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        router_name = self.validator.validate_device_name(str(arguments["router_name"]))
+        subinterfaces = [self._parse_subinterface_spec(item) for item in arguments["subinterfaces"]]
+        commands = build_router_on_a_stick_config(router_name, subinterfaces)
         return ok(
-            "Workspace cleared",
-            data=result,
-            connected=True,
+            "Router-on-a-stick configuration generated",
+            data={
+                "router_name": router_name,
+                "subinterfaces": [asdict(spec) | {"interface_name": spec.interface_name} for spec in subinterfaces],
+                "commands": commands,
+            },
             bridge=self._bridge_metadata(),
         )
+
+    def _generate_dhcp_pools(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        pools = [self._parse_dhcp_pool_spec(item) for item in arguments["pools"]]
+        commands = build_dhcp_pool_config(pools)
+        return ok(
+            "DHCP pool configuration generated",
+            data={"pools": [asdict(pool) for pool in pools], "commands": commands},
+            bridge=self._bridge_metadata(),
+        )
+
+    def _generate_acl_config(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        acls = [self._parse_acl_spec(item) for item in arguments["acls"]]
+        commands = build_acl_config(acls)
+        return ok(
+            "ACL configuration generated",
+            data={"acls": [asdict(acl) for acl in acls], "commands": commands},
+            bridge=self._bridge_metadata(),
+        )
+
+    def _create_topology_from_template(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        template_name = str(arguments["template"]).strip()
+        execute = bool(arguments.get("execute", False))
+        if template_name != "campus_vlan_dhcp_acl_iot":
+            raise ValidationError(
+                "unknown_template",
+                f"Unknown advanced topology template: {template_name}",
+                {"available_templates": sorted(self.catalogs.templates["templates"].keys())},
+            )
+        template = build_campus_vlan_dhcp_acl_iot_template(self.catalogs, arguments.get("parameters"))
+        if execute:
+            raise ValidationError(
+                "advanced_execution_not_supported",
+                "Advanced template runtime execution is not fully supported yet; use the generated plan and commands instead.",
+                {"template": template_name, "capabilities": template.capabilities, "warnings": template.warnings},
+            )
+        generated_configs = {
+            "router_on_a_stick": build_router_on_a_stick_config("R1", template.router_subinterfaces),
+            "dhcp": build_dhcp_pool_config(template.dhcp_pools),
+            "acls": build_acl_config(template.acls),
+            "core_switch": build_vlan_switch_config(
+                hostname="SW1",
+                vlans=template.vlans,
+                access_ports=[
+                    AccessPortSpec("FastEthernet0/10", 30, "Server VLAN"),
+                    AccessPortSpec("FastEthernet0/20", 40, "Wireless uplink"),
+                ],
+                trunk_ports=[
+                    TrunkPortSpec("GigabitEthernet0/1", [10, 20, 30, 40, 99], native_vlan=99, description="Trunk to router"),
+                    TrunkPortSpec("GigabitEthernet0/2", [10, 20, 30, 40, 99], native_vlan=99, description="Trunk to access switch"),
+                ],
+                management_ip="10.10.99.2",
+                management_mask="255.255.255.0",
+                management_gateway="10.10.99.1",
+                management_vlan_id=99,
+            ),
+        }
+        if any(device["role"] == "access_switch" for device in template.devices):
+            generated_configs["access_switch"] = build_vlan_switch_config(
+                hostname="SW2",
+                vlans=template.vlans,
+                access_ports=[
+                    AccessPortSpec("FastEthernet0/1", 10, "Admin PC"),
+                    AccessPortSpec("FastEthernet0/2", 20, "Student PC 1"),
+                    AccessPortSpec("FastEthernet0/3", 20, "Student PC 2"),
+                ],
+                trunk_ports=[TrunkPortSpec("GigabitEthernet0/1", [10, 20, 30, 40, 99], native_vlan=99, description="Trunk to core")],
+                management_ip="10.10.99.3",
+                management_mask="255.255.255.0",
+                management_gateway="10.10.99.1",
+                management_vlan_id=99,
+            )
+        return ok(
+            "Advanced topology template generated",
+            data={
+                "template": template.name,
+                "name": arguments.get("name") or template.name,
+                "execution_supported": template.execution_supported,
+                "capabilities": template.capabilities,
+                "warnings": template.warnings,
+                "devices": template.devices,
+                "links": template.links,
+                "vlans": [asdict(vlan) for vlan in template.vlans],
+                "router_subinterfaces": [asdict(spec) | {"interface_name": spec.interface_name} for spec in template.router_subinterfaces],
+                "dhcp_pools": [asdict(pool) for pool in template.dhcp_pools],
+                "acls": [asdict(acl) for acl in template.acls],
+                "wireless": asdict(template.wireless) if template.wireless else None,
+                "iot_devices": [asdict(device) for device in template.iot_devices],
+                "validation": template.validation_commands,
+                "generated_configs": generated_configs,
+            },
+            bridge=self._bridge_metadata(),
+        )
+
+    def _get_topology(self, _: dict[str, Any]) -> dict[str, Any]:
+        result = self._queue_operation("get_topology", {})
+        return ok("Topology retrieved from Packet Tracer", data=result, connected=True, bridge=self._bridge_metadata())
+
+    def _clear_workspace(self, _: dict[str, Any]) -> dict[str, Any]:
+        result = self._queue_operation("clear_workspace", {}, timeout_seconds=120.0)
+        return ok("Workspace cleared", data=result, connected=True, bridge=self._bridge_metadata())
 
     def _add_device(self, arguments: dict[str, Any]) -> dict[str, Any]:
         model = self.validator.resolve_model(str(arguments["device_model"]))
@@ -361,7 +587,17 @@ class PacketTracerTools:
     def _ping(self, arguments: dict[str, Any]) -> dict[str, Any]:
         source_device = self.validator.validate_device_name(str(arguments["source_device"]))
         source_port = str(arguments.get("source_port") or "FastEthernet0")
-        destination_ip = validate_ipv4(str(arguments["destination_ip"]), "destination_ip")
+        destination_device = arguments.get("destination_device")
+        destination_port = str(arguments.get("destination_port") or "")
+        destination_ip_raw = arguments.get("destination_ip")
+        if destination_device is None and destination_ip_raw is None:
+            raise ValidationError("invalid_ping_target", "Ping requires destination_device or destination_ip")
+        destination_device_name = None
+        if destination_device is not None:
+            destination_device_name = self.validator.validate_device_name(str(destination_device))
+        destination_ip = None
+        if destination_ip_raw is not None:
+            destination_ip = validate_ipv4(str(destination_ip_raw), "destination_ip")
         count = int(arguments.get("count", 4))
         timeout_ms = int(arguments.get("timeout_ms", 1000))
         wait_ms = int(arguments.get("wait_ms", 250))
@@ -370,6 +606,8 @@ class PacketTracerTools:
             {
                 "source_device": source_device,
                 "source_port": source_port,
+                "destination_device": destination_device_name,
+                "destination_port": destination_port,
                 "destination_ip": destination_ip,
                 "count": count,
                 "timeout_ms": timeout_ms,
@@ -377,7 +615,15 @@ class PacketTracerTools:
             },
             timeout_seconds=max(30.0, (count * (timeout_ms + wait_ms)) / 1000.0 + 5.0),
         )
-        return ok("Ping completed", data=result, connected=True, bridge=self._bridge_metadata())
+        return ok(
+            "Ping completed",
+            data=result,
+            connected=True,
+            bridge=self._bridge_metadata(),
+            source_device=source_device,
+            destination_device=destination_device_name,
+            destination_ip=destination_ip,
+        )
 
     def _send_cli_commands(self, arguments: dict[str, Any]) -> dict[str, Any]:
         model = self.validator.resolve_model(str(arguments["device_model"]))
@@ -416,12 +662,7 @@ class PacketTracerTools:
 
     def _export_topology(self, _: dict[str, Any]) -> dict[str, Any]:
         topology = self._get_topology({})
-        return ok(
-            "Topology exported",
-            data=topology["data"],
-            connected=True,
-            bridge=self._bridge_metadata(),
-        )
+        return ok("Topology exported", data=topology["data"], connected=True, bridge=self._bridge_metadata())
 
     def _validate_topology(self, arguments: dict[str, Any]) -> dict[str, Any]:
         topology = self._queue_operation("get_topology", {})
@@ -477,6 +718,87 @@ class PacketTracerTools:
 
     def _get_topology_snapshot(self) -> dict[str, Any]:
         return self._queue_operation("get_topology", {})
+
+    def _parse_vlan_spec(self, item: dict[str, Any]) -> VLANSpec:
+        vlan_id = int(item["vlan_id"])
+        if vlan_id < 1 or vlan_id > 4094:
+            raise ValidationError("invalid_vlan_id", f"Invalid VLAN ID: {vlan_id}")
+        return VLANSpec(
+            vlan_id=vlan_id,
+            name=str(item["name"]).strip(),
+            network=str(item["network"]).strip(),
+            subnet_mask=validate_subnet_mask(str(item["subnet_mask"])),
+            gateway=validate_ipv4(str(item["gateway"]), "gateway"),
+        )
+
+    def _parse_access_port_spec(self, item: dict[str, Any]) -> AccessPortSpec:
+        return AccessPortSpec(
+            interface_name=str(item["interface_name"]).strip(),
+            vlan_id=int(item["vlan_id"]),
+            description=str(item.get("description", "")).strip(),
+        )
+
+    def _parse_trunk_port_spec(self, item: dict[str, Any]) -> TrunkPortSpec:
+        return TrunkPortSpec(
+            interface_name=str(item["interface_name"]).strip(),
+            allowed_vlans=[int(value) for value in item["allowed_vlans"]],
+            native_vlan=int(item["native_vlan"]) if item.get("native_vlan") is not None else None,
+            description=str(item.get("description", "")).strip(),
+        )
+
+    def _parse_subinterface_spec(self, item: dict[str, Any]) -> RouterSubinterfaceSpec:
+        return RouterSubinterfaceSpec(
+            parent_interface=str(item["parent_interface"]).strip(),
+            vlan_id=int(item["vlan_id"]),
+            ip_address=validate_ipv4(str(item["ip_address"]), "ip_address"),
+            subnet_mask=validate_subnet_mask(str(item["subnet_mask"])),
+            description=str(item.get("description", "")).strip(),
+            native_vlan=bool(item.get("native_vlan", False)),
+        )
+
+    def _parse_dhcp_pool_spec(self, item: dict[str, Any]) -> DHCPPoolSpec:
+        excluded_ranges = []
+        for entry in item.get("excluded_ranges", []):
+            start_ip = validate_ipv4(str(entry["start"]), "excluded_start")
+            end_ip = validate_ipv4(str(entry.get("end", entry["start"])), "excluded_end")
+            excluded_ranges.append((start_ip, end_ip))
+        return DHCPPoolSpec(
+            name=str(item["name"]).strip(),
+            network=str(item["network"]).strip(),
+            subnet_mask=validate_subnet_mask(str(item["subnet_mask"])),
+            default_router=validate_ipv4(str(item["default_router"]), "default_router"),
+            dns_server=validate_ipv4(str(item["dns_server"]), "dns_server"),
+            domain_name=str(item["domain_name"]).strip() if item.get("domain_name") else None,
+            excluded_ranges=excluded_ranges,
+        )
+
+    def _parse_acl_spec(self, item: dict[str, Any]) -> ACLSpec:
+        rules = [
+            ACLRuleSpec(
+                action=str(rule["action"]).strip(),
+                protocol=str(rule.get("protocol", "ip")).strip(),
+                source=str(rule.get("source", "any")).strip(),
+                source_wildcard=str(rule["source_wildcard"]).strip() if rule.get("source_wildcard") else None,
+                source_operator=str(rule["source_operator"]).strip() if rule.get("source_operator") else None,
+                source_port=str(rule["source_port"]).strip() if rule.get("source_port") else None,
+                destination=str(rule.get("destination", "any")).strip(),
+                destination_wildcard=str(rule["destination_wildcard"]).strip() if rule.get("destination_wildcard") else None,
+                destination_operator=str(rule["destination_operator"]).strip() if rule.get("destination_operator") else None,
+                destination_port=str(rule["destination_port"]).strip() if rule.get("destination_port") else None,
+                remark=str(rule["remark"]).strip() if rule.get("remark") else None,
+            )
+            for rule in item["rules"]
+        ]
+        applications = [
+            ACLApplicationSpec(interface_name=str(app["interface_name"]).strip(), direction=str(app["direction"]).strip())
+            for app in item.get("applications", [])
+        ]
+        return ACLSpec(
+            name=str(item["name"]).strip(),
+            acl_type=str(item["acl_type"]).strip(),
+            rules=rules,
+            applications=applications,
+        )
 
 
 def tool_result_content(payload: dict[str, Any], is_error: bool = False) -> dict[str, Any]:

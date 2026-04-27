@@ -192,7 +192,13 @@ Required PT privileges:
 Active now:
 
 - `pt_check_connection`
+- `pt_get_capabilities`
 - `pt_get_device_count`
+- `pt_generate_vlan_config`
+- `pt_generate_router_on_a_stick`
+- `pt_generate_dhcp_pools`
+- `pt_generate_acl_config`
+- `pt_create_topology_from_template`
 - `pt_get_topology`
 - `pt_clear_workspace`
 - `pt_add_device`
@@ -203,11 +209,26 @@ Active now:
 - `pt_validate`
 - `pt_export_topology`
 
+Available MCP resources:
+
+- `pt://capabilities`
+- `pt://wildcards`
+- `pt://vlans`
+- `pt://dhcp-pools`
+- `pt://acl-templates`
+- `pt://wireless`
+- `pt://iot`
+- `pt://advanced-topology-templates`
+
 ## Tool behavior
 
 ### `pt_check_connection`
 
 Returns bridge status plus source and server URL.
+
+### `pt_get_capabilities`
+
+Returns current advanced-generation and runtime capability flags, including wireless and IoT limitations.
 
 ### `pt_get_device_count`
 
@@ -226,6 +247,67 @@ Returns:
 - raw Packet Tracer link count
 - devices with model, type, coordinates, ports
 - links with endpoint names and ports
+
+### `pt_generate_vlan_config`
+
+Generates reusable switch commands for:
+
+- VLAN IDs and names
+- access ports
+- trunk ports
+- allowed VLANs
+- native VLAN
+- management SVI
+- default gateway
+
+### `pt_generate_router_on_a_stick`
+
+Generates reusable commands for:
+
+- parent interface enablement
+- subinterfaces
+- `encapsulation dot1Q`
+- optional native VLAN
+- per-subinterface IP addresses
+
+### `pt_generate_dhcp_pools`
+
+Generates reusable commands for:
+
+- `ip dhcp excluded-address`
+- `ip dhcp pool`
+- `network`
+- `default-router`
+- `dns-server`
+- optional `domain-name`
+
+### `pt_generate_acl_config`
+
+Generates reusable standard or extended ACL commands, including:
+
+- wildcard mask use
+- standard ACL rules
+- extended ACL rules
+- interface/subinterface application
+- inbound/outbound direction
+
+### `pt_create_topology_from_template`
+
+Current advanced reusable template:
+
+- `campus_vlan_dhcp_acl_iot`
+
+This currently generates:
+
+- device/link plan
+- VLAN model
+- router-on-a-stick config
+- DHCP pool config
+- ACL config
+- validation command plan
+- wireless and IoT capability warnings
+
+Runtime execution of this advanced template is not fully supported yet.
 
 ### `pt_clear_workspace`
 
@@ -292,7 +374,8 @@ Validated ping fields:
 
 - source device
 - optional source port
-- destination IP
+- destination device or destination IP
+- optional destination port
 - optional count
 - optional timeout
 - optional wait
@@ -302,6 +385,7 @@ Example:
 ```json
 {
   "source_device": "PC1",
+  "destination_device": "R1",
   "destination_ip": "192.168.10.1",
   "count": 4
 }

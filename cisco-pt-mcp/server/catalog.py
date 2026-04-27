@@ -11,6 +11,7 @@ class Catalogs:
     devices: dict[str, Any]
     ports: dict[str, Any]
     cables: dict[str, Any]
+    templates: dict[str, Any]
 
 
 def load_catalog_file(path: Path) -> dict[str, Any]:
@@ -24,4 +25,5 @@ def load_catalogs(base_dir: Path) -> Catalogs:
         devices=load_catalog_file(catalogs_dir / "devices.json"),
         ports=load_catalog_file(catalogs_dir / "ports.json"),
         cables=load_catalog_file(catalogs_dir / "cables.json"),
+        templates=load_catalog_file(catalogs_dir / "templates.json"),
     )

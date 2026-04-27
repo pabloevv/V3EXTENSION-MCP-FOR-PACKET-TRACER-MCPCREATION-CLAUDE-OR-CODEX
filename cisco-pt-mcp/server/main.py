@@ -5,9 +5,11 @@ import threading
 from pathlib import Path
 
 from .bridge_state import BridgeState
+from .advanced import build_advanced_resources
 from .catalog import load_catalogs
 from .http_bridge import create_http_server
 from .mcp_stdio import MCPStdioServer
+from .resources import ResourceRegistry
 from .toolkit import PacketTracerTools
 
 
@@ -27,6 +29,7 @@ def main() -> None:
     bridge_state = BridgeState(server_url=f"http://{args.host}:{args.port}")
     catalogs = load_catalogs(base_dir)
     tools = PacketTracerTools(bridge_state=bridge_state, catalogs=catalogs)
+    resources = ResourceRegistry(build_advanced_resources(catalogs))
 
     http_server = create_http_server(args.host, args.port, bridge_state)
     http_thread = threading.Thread(target=http_server.serve_forever, daemon=True, name="http-bridge")
@@ -37,7 +40,7 @@ def main() -> None:
         http_thread.join()
         return
 
-    MCPStdioServer(tools).serve_forever()
+    MCPStdioServer(tools, resources=resources).serve_forever()
 
 
 if __name__ == "__main__":

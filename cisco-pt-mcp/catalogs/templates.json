@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "templates": {
+    "campus_vlan_dhcp_acl_iot": {
+      "name": "campus_vlan_dhcp_acl_iot",
+      "description": "Router-on-a-stick campus topology with VLANs, DHCP pools, ACL policy, wireless segment, and optional IoT segment.",
+      "default_parameters": {
+        "router_model": "2911",
+        "core_switch_model": "2960-24TT",
+        "access_switch_model": "2960-24TT",
+        "use_access_switch": true,
+        "admin_pc_count": 1,
+        "student_pc_count": 2,
+        "iot_client_count": 1,
+        "dns_server": "8.8.8.8",
+        "wireless_ssid": "Campus_IOT",
+        "wireless_password": "Cisco12345"
+      }
+    }
+  }
+}

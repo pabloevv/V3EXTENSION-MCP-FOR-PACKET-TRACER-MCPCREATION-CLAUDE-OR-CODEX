@@ -4,14 +4,16 @@ import json
 import sys
 from typing import Any
 
+from .resources import ResourceRegistry
 from .results import fail
 from .toolkit import PacketTracerTools, tool_result_content
 from .validation import ValidationError
 
 
 class MCPStdioServer:
-    def __init__(self, tools: PacketTracerTools) -> None:
+    def __init__(self, tools: PacketTracerTools, resources: ResourceRegistry | None = None) -> None:
         self.tools = tools
+        self.resources = resources
 
     def serve_forever(self) -> None:
         while True:
@@ -34,12 +36,15 @@ class MCPStdioServer:
         params = message.get("params", {})
         try:
             if method == "initialize":
+                capabilities: dict[str, Any] = {"tools": {}}
+                if self.resources is not None:
+                    capabilities["resources"] = {}
                 return {
                     "jsonrpc": "2.0",
                     "id": request_id,
                     "result": {
                         "protocolVersion": "2024-11-05",
-                        "capabilities": {"tools": {}},
+                        "capabilities": capabilities,
                         "serverInfo": {"name": "cisco-pt-mcp", "version": "0.1.0"},
                     },
                 }
@@ -57,6 +62,42 @@ class MCPStdioServer:
                                 "inputSchema": tool.input_schema,
                             }
                             for tool in self.tools.list_tools()
+                        ]
+                    },
+                }
+            if method == "resources/list":
+                if self.resources is None:
+                    return {"jsonrpc": "2.0", "id": request_id, "result": {"resources": []}}
+                return {
+                    "jsonrpc": "2.0",
+                    "id": request_id,
+                    "result": {
+                        "resources": [
+                            {
+                                "uri": resource.uri,
+                                "name": resource.name,
+                                "description": resource.description,
+                                "mimeType": resource.mime_type,
+                            }
+                            for resource in self.resources.list_resources()
+                        ]
+                    },
+                }
+            if method == "resources/read":
+                if self.resources is None:
+                    raise ValueError("No resources are registered")
+                uri = params["uri"]
+                resource = self.resources.read_resource(uri)
+                return {
+                    "jsonrpc": "2.0",
+                    "id": request_id,
+                    "result": {
+                        "contents": [
+                            {
+                                "uri": resource.uri,
+                                "mimeType": resource.mime_type,
+                                "text": resource.text,
+                            }
                         ]
                     },
                 }

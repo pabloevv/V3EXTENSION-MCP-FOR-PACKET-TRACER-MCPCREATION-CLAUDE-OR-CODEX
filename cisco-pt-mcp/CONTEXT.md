@@ -1,0 +1,696 @@
+# cisco-pt-mcp Context
+
+This file is the high-signal project memory for `cisco-pt-mcp`.
+
+It explains:
+
+- what the project is
+- how the current implementation works
+- which files matter
+- what is already working
+- what is still broken
+- how to extend it safely
+
+It is meant for future work by Codex, Claude Code, or a human maintainer.
+
+## 1. Goal
+
+`cisco-pt-mcp` is a real bridge between an LLM coding agent and Cisco Packet Tracer.
+
+Target architecture:
+
+`Codex / Claude Code -> MCP stdio -> Python server -> HTTP localhost -> PT Script Module -> Packet Tracer ipc`
+
+The purpose is to let the LLM create, inspect, and validate real Packet Tracer topologies through safe, validated tools.
+
+This project does **not** allow arbitrary JavaScript execution from the LLM.
+
+Everything must go through validated tools.
+
+## 2. High-level architecture
+
+There are two main runtime components:
+
+1. Python MCP server
+2. Packet Tracer PT Script Module
+
+### 2.1 Python MCP server
+
+Responsibilities:
+
+- expose MCP tools over `stdio`
+- validate tool input
+- serialize operations
+- maintain bridge state
+- host local HTTP bridge on `127.0.0.1:37000`
+- queue operations for Packet Tracer
+- wait for results and return structured JSON
+
+### 2.2 Packet Tracer PT Script Module
+
+Responsibilities:
+
+- show `Extensions > MCP Bridge`
+- open UI window
+- connect/disconnect to local bridge
+- poll `/queue/next`
+- execute one operation at a time inside Packet Tracer
+- post results back to `/queue/result`
+- log bridge activity visibly in UI
+
+## 3. Important folders and files
+
+## 3.1 Python server side
+
+- [server/main.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\server\main.py)
+  Main bootstrap for MCP + HTTP server.
+
+- [server/mcp_stdio.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\server\mcp_stdio.py)
+  MCP stdio transport implementation.
+
+- [server/http_bridge.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\server\http_bridge.py)
+  Local HTTP endpoints used by the PT bridge.
+
+- [server/bridge_state.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\server\bridge_state.py)
+  In-memory queue, bridge connection state, logs, operation result waiting.
+
+- [server/toolkit.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\server\toolkit.py)
+  MCP tool definitions and handlers.
+
+- [server/advanced.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\server\advanced.py)
+  Reusable advanced-generation layer for VLANs, trunks, router-on-a-stick, DHCP, ACLs, wireless plans, IoT plans, wildcard conversion, and advanced topology templates.
+
+- [server/resources.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\server\resources.py)
+  MCP resource registry for `pt://...` resources.
+
+- [server/validation.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\server\validation.py)
+  Catalog validation, IPv4 validation, subnet validation, device-name checks.
+
+- [server/catalog.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\server\catalog.py)
+  Loads JSON catalogs.
+
+- [server/results.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\server\results.py)
+  Structured success/error response helpers.
+
+## 3.2 Packet Tracer side
+
+- [packet_tracer/bridge_controller.js](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\packet_tracer\bridge_controller.js)
+  Main PT Script Engine adapter.
+
+- [packet_tracer/bridge_ui.html](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\packet_tracer\bridge_ui.html)
+  Bridge UI markup.
+
+- [packet_tracer/bridge_ui.css](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\packet_tracer\bridge_ui.css)
+  Bridge UI styling.
+
+- [packet_tracer/bridge_ui.js](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\packet_tracer\bridge_ui.js)
+  Bridge UI behavior, polling loop, result callback, log formatting.
+
+- [packet_tracer/MCPBridge.pts.source.md](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\packet_tracer\MCPBridge.pts.source.md)
+  Source notes for PT module packaging.
+
+## 3.3 Catalogs
+
+- [catalogs/devices.json](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\catalogs\devices.json)
+- [catalogs/ports.json](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\catalogs\ports.json)
+- [catalogs/cables.json](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\catalogs\cables.json)
+- [catalogs/templates.json](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\catalogs\templates.json)
+
+These define the validated universe for models, ports, and cable types.
+
+## 4. Local HTTP API
+
+Current bridge endpoints:
+
+- `GET /`
+- `GET /health`
+- `GET /bridge/status`
+- `POST /bridge/connect`
+- `POST /bridge/disconnect`
+- `POST /bridge/clear-log`
+- `GET /queue/next`
+- `POST /queue/result`
+- `POST /log`
+- `POST /queue/enqueue`
+
+### 4.1 `/queue/enqueue`
+
+This endpoint is mainly for local debug and direct testing.
+
+Normal flow in production is:
+
+- MCP tool handler calls `bridge_state.enqueue_operation(...)`
+- PT UI polls `/queue/next`
+- PT executes and posts `/queue/result`
+
+But `/queue/enqueue` is useful to debug PT behavior without going through full MCP client flow.
+
+## 5. Queue model
+
+Every PT operation is serialized.
+
+Important rule:
+
+- never run parallel mutations against Packet Tracer
+
+Flow:
+
+1. Tool validates input.
+2. Tool enqueues one operation.
+3. PT UI polls `/queue/next`.
+4. PT Script Engine executes operation.
+5. PT UI receives result callback.
+6. PT UI posts `/queue/result`.
+7. Python server wakes waiting tool.
+8. MCP response returned.
+
+## 6. PT UI and Script Engine flow
+
+### 6.1 UI side
+
+`bridge_ui.js` does this:
+
+- shows status
+- polls bridge status
+- polls queue only when connected
+- logs PT activity
+- resolves current `webViewId`
+- calls Script Engine with `$se(...)`
+
+### 6.2 Script Engine side
+
+`bridge_controller.js` does this:
+
+- creates menu item `Extensions > MCP Bridge`
+- creates web view
+- handles operations inside Packet Tracer
+- pushes result back into the web view using:
+
+`webView.evaluateJavaScriptAsync("window.__mcpBridgeOnResult(...)")`
+
+This callback path replaced an older `$wvca(...)` flow that was unreliable for this bridge.
+
+### 6.3 Why callback bypass matters
+
+Earlier versions tried to use PT callback bridging directly.
+
+That caused silent failures.
+
+Current design:
+
+- UI queues operation
+- Script Engine executes
+- Script Engine injects JS result into active web view
+- UI posts result back to server
+
+This is the core bridge path that made the MVP reliable.
+
+## 7. Current MCP tools
+
+Current implemented tools in [server/toolkit.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\server\toolkit.py):
+
+- `pt_check_connection`
+- `pt_get_capabilities`
+- `pt_generate_vlan_config`
+- `pt_generate_router_on_a_stick`
+- `pt_generate_dhcp_pools`
+- `pt_generate_acl_config`
+- `pt_create_topology_from_template`
+- `pt_get_device_count`
+- `pt_get_topology`
+- `pt_clear_workspace`
+- `pt_add_device`
+- `pt_connect_devices`
+- `pt_prepare_device_modules`
+- `pt_configure_pc_ip`
+- `pt_send_cli_commands`
+- `pt_ping`
+- `pt_validate`
+- `pt_export_topology`
+
+Current MCP resources:
+
+- `pt://capabilities`
+- `pt://wildcards`
+- `pt://vlans`
+- `pt://dhcp-pools`
+- `pt://acl-templates`
+- `pt://wireless`
+- `pt://iot`
+- `pt://advanced-topology-templates`
+
+## 8. What each tool does
+
+### 8.1 `pt_check_connection`
+
+Returns whether PT bridge is connected and from which source.
+
+### 8.2 `pt_get_device_count`
+
+Runs:
+
+`ipc.network().getDeviceCount()`
+
+Important:
+
+Packet Tracer includes hidden infrastructure devices in the raw count.
+
+### 8.3 `pt_get_topology`
+
+Returns:
+
+- `device_count`
+- `visible_device_count`
+- `link_count`
+- `raw_link_count`
+- `devices`
+- `links`
+- `hidden_devices`
+
+This tool exists because raw PT counts can be misleading.
+
+### 8.4 Advanced generation tools
+
+These are pure reusable generators and planners. They do not pretend to prove runtime success where the bridge is not yet verified.
+
+- `pt_get_capabilities`
+  Returns capability flags and current known limits.
+
+- `pt_generate_vlan_config`
+  Generates switch VLAN, access port, trunk port, native VLAN, and management config.
+
+- `pt_generate_router_on_a_stick`
+  Generates parent-interface and subinterface config for inter-VLAN routing.
+
+- `pt_generate_dhcp_pools`
+  Generates DHCP excluded-address and pool config.
+
+- `pt_generate_acl_config`
+  Generates standard or extended ACL config using wildcard masks.
+
+- `pt_create_topology_from_template`
+  Generates advanced reusable topology plans. Current advanced template:
+  `campus_vlan_dhcp_acl_iot`
+
+### 8.4 `pt_add_device`
+
+Adds a validated model at a position.
+
+Now also:
+
+- rejects duplicate names
+- accepts optional `physical_modules`
+
+### 8.5 `pt_connect_devices`
+
+Creates validated cable connection and may auto-activate ports.
+
+It currently:
+
+- validates names
+- validates ports
+- validates cable type
+- creates cable
+- can auto-send `no shutdown` on CLI-capable interfaces
+
+### 8.6 `pt_prepare_device_modules`
+
+Installs or replaces physical modules by slot index.
+
+### 8.7 `pt_configure_pc_ip`
+
+Configures end-host addressing.
+
+Supports:
+
+- static IP
+- DHCP mode
+
+### 8.8 `pt_send_cli_commands`
+
+Sends normalized command sequences to routers and switches.
+
+It wraps:
+
+- `end`
+- `enable`
+- optional `configure terminal`
+- target commands
+- optional `write memory`
+
+### 8.9 `pt_ping`
+
+Intent:
+
+- ping from a source device toward a destination device or destination IP
+
+Tool shape now supports:
+
+- `source_device`
+- `source_port`
+- `destination_device`
+- `destination_port`
+- `destination_ip`
+- `count`
+- `timeout_ms`
+- `wait_ms`
+
+Current live runtime status:
+
+- still broken
+
+See section 14.
+
+### 8.10 `pt_validate`
+
+Runs basic checks:
+
+- bridge connected
+- duplicate device names
+- topology retrieval
+- raw vs extracted link-count mismatch warning
+
+### 8.11 `pt_export_topology`
+
+Returns same topology payload as `pt_get_topology`.
+
+## 9. Validation rules
+
+Validation is defensive by design.
+
+Current rules include:
+
+- reject unknown device models
+- reject unknown ports for model
+- reject unknown cable type
+- reject duplicate device names
+- reject invalid IPv4
+- reject invalid subnet mask
+- reject unsupported CLI mode
+- reject invalid module plans
+
+This is important because Packet Tracer scripting is permissive but fragile.
+
+The LLM should not guess device models, ports, or cables.
+
+## 10. Topology extraction logic
+
+This was a major pain point.
+
+Earlier bug:
+
+- `link_count` said a link existed
+- `links[]` came back empty
+
+Current fix:
+
+`collectTopology()` now extracts links using two paths:
+
+1. `network.getLinkAt(i)` path
+2. per-port fallback using `port.getLink()` and remote-port resolution
+
+Returned fields:
+
+- `link_count`: extracted usable links
+- `raw_link_count`: raw PT link count
+
+This keeps user-facing topology honest while still preserving PT internals.
+
+## 11. Current PT bridge UI behavior
+
+UI shows:
+
+- connected/disconnected state
+- local server URL
+- connect/disconnect buttons
+- clear log button
+- refresh status button
+- pretty/compact log toggle
+- visible command log
+
+Current key log entries include:
+
+- `PT UI booted`
+- `Bridge connected`
+- `Bridge disconnected`
+- `PT UI received queued operation`
+- `PT UI resolved webViewId`
+- `PT UI received script engine callback`
+- `Completed <operation>`
+- `Failed <operation>`
+
+These logs are essential for debugging queue issues.
+
+## 12. Current known working features
+
+These have been exercised live against Packet Tracer:
+
+- PT bridge menu appears
+- bridge window opens
+- UI connects to Python server
+- `/health` works
+- `pt_check_connection` works
+- `pt_get_device_count` works
+- `pt_get_topology` works
+- `pt_add_device` works
+- `pt_connect_devices` works
+- `pt_configure_pc_ip` static mode works
+- `pt_send_cli_commands` works
+- `pt_clear_workspace` works
+
+Also proven:
+
+- real topologies can be created from zero
+- routers, switches, and PCs can be placed and linked
+- router interfaces can be configured and saved
+- raw/extracted link counts now align on tested topologies
+
+## 13. Recent live topology examples
+
+### 13.1 Small direct lab
+
+Built:
+
+- `R1`
+- `PC1`
+- direct cable
+- static host config
+- router interface config
+
+### 13.2 Medium switched lab
+
+Built:
+
+- `R1`
+- `S1`
+- `PC1`
+- `PC2`
+
+All linked correctly and exported correctly.
+
+### 13.3 `/29` constrained lab
+
+Built from zero:
+
+- `R1`
+- `S1`
+- `PC1`
+- `PC2`
+- `PC3`
+- `PC4`
+- `PC5`
+
+Addressing:
+
+- network `10.0.0.0/29`
+- mask `255.255.255.248`
+- router `10.0.0.1`
+- PCs `10.0.0.2` through `10.0.0.6`
+
+Reason:
+
+- `/29` has 6 usable host IPs
+- enough for one router plus five PCs
+- not enough left for switch management IP
+
+This lab proved:
+
+- small-subnet planning works
+- topology creation from zero works
+- static addressing with non-`192.x.x.x` space works
+
+## 14. Current known broken area: `pt_ping`
+
+This is the main unresolved runtime bug.
+
+History:
+
+### 14.1 Old bug
+
+Old ping logic used PT ICMP process directly.
+
+That failed with:
+
+- `invalid string position`
+
+### 14.2 Second attempt
+
+Second attempt moved to event-driven ping process.
+
+That still did not complete reliably.
+
+### 14.3 Current attempt
+
+Current code uses terminal-based ping:
+
+- hosts/laptops/servers: `getCommandPrompt()`
+- CLI devices: `getCommandLine()`
+- register `outputWritten`
+- register `commandEnded`
+- run `ping <destination_ip>`
+- collect output
+
+Current live status:
+
+- topology ops still work
+- ping requests still time out
+- PT UI shows queued ping and resolved web view
+- but no result callback arrives
+
+So dead zone is still inside PT Script Engine ping execution path.
+
+Most likely next work:
+
+- add deep PT-side ping trace logs around:
+  - terminal discovery
+  - event registration
+  - `enterCommand(...)`
+  - `outputWritten`
+  - `commandEnded`
+- confirm whether PT terminal events fire at all from Script Modules
+- if not, use a different PT command execution path
+
+## 15. Physical modules support
+
+Support has started.
+
+`pt_add_device` and `pt_prepare_device_modules` can pass a slot plan like:
+
+```json
+{
+  "device_model": "2911",
+  "device_name": "R1",
+  "x": 300,
+  "y": 100,
+  "physical_modules": [
+    {
+      "module_id": "HWIC-2T",
+      "slot_index": 0
+    }
+  ]
+}
+```
+
+PT side uses:
+
+- `device.getRootModule()`
+- `removeModuleAt(slotIndex)`
+- `addModuleAt(moduleId, slotIndex)`
+- `device.skipBoot()`
+
+This area still needs broader model testing.
+
+## 16. Why source-to-destination testing matters
+
+Future validation must think in network terms, not just raw IPs.
+
+Connectivity tests should eventually support:
+
+- source device
+- source interface
+- destination device
+- destination interface
+- destination IP if explicit
+- protocol
+- expected policy outcome
+
+This will matter for:
+
+- VLAN validation
+- DHCP pool path testing
+- ACL wildcard testing
+- WiFi SSID and security validation
+- IoT reachability
+- inter-VLAN routing
+- static routes and dynamic routing
+
+That is why `pt_ping` tool shape was expanded to include source and destination device semantics.
+
+## 17. Recommended near-term roadmap
+
+Do not jump to full template automation until ping/validation path is stable.
+
+Recommended order:
+
+1. Fix `pt_ping` live runtime behavior.
+2. Add richer PT-side ping logs.
+3. Add source/destination device aware connectivity results.
+4. Add switch management IP workflow for `/28` or larger labs.
+5. Add wireless router configuration adapter.
+6. Add laptop WiFi configuration adapter.
+7. Add topology templates.
+8. Add pre/post validation for each template.
+
+## 18. Safe extension rules
+
+When modifying this project:
+
+- do not expose arbitrary JavaScript execution
+- keep one-operation-at-a-time execution
+- validate device model, port, and cable type first
+- prefer explicit failures over guessing
+- keep PT UI logs verbose enough for debugging
+- do not trust raw PT counts alone
+- preserve structured JSON outputs
+
+## 19. How to reload PT module after JS changes
+
+When `bridge_controller.js` or `bridge_ui.js` changes:
+
+1. Re-copy changed file into PT Script Module.
+2. Click `Stop`.
+3. Click `Start`.
+4. Open bridge window.
+5. Close bridge window.
+6. Open bridge window again.
+7. Click `Disconnect`.
+8. Click `Connect`.
+
+This matters because PT can keep stale web view state if not reloaded cleanly.
+
+## 20. Bottom line
+
+Current project state is beyond MVP.
+
+It already proves:
+
+- real topology creation works
+- safe validated mutations work
+- CLI configuration works
+- topology export works
+- localhost bridge works
+- Codex/Claude-oriented architecture is viable
+
+Main blocker left before more advanced validation:
+
+- reliable live `pt_ping`
+
+Once `pt_ping` is stable, the path to:
+
+- VLAN tests
+- DHCP tests
+- ACL tests
+- WiFi tests
+- IoT tests
+
+becomes much cleaner and much safer.
