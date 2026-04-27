@@ -1,6 +1,7 @@
 var POLL_INTERVAL_MS = 1000;
 var serverUrl = "http://127.0.0.1:37000";
 var pollingStarted = false;
+var BRIDGE_UI_VERSION = "2026-04-26-v3";
 
 function byId(id) {
     return document.getElementById(id);
@@ -82,6 +83,15 @@ function httpRequest(method, path, body, callback) {
     }
 }
 
+function bridgeLog(level, message, data) {
+    httpRequest("POST", "/log", {
+        level: level,
+        message: message,
+        data: data || {}
+    }, function () {
+    });
+}
+
 function refreshStatus() {
     httpRequest("GET", "/bridge/status", null, function (payload, statusCode) {
         if (statusCode !== 200) {
@@ -146,11 +156,41 @@ function handleQueuePayload(payload) {
         return;
     }
 
-    webView.ipcCallAsync("getWebViewId", function (webViewId) {
-        $se("invokeIpcOperation", webViewId, function (resultPayload) {
-            completeOperation(resultPayload);
-        }, payload.operation.id, payload.operation.type, payload.operation.payload);
+    bridgeLog("CMD", "PT UI received queued operation", {
+        operation_id: payload.operation.operation_id,
+        operation_type: payload.operation.operation_type
     });
+
+    webView.ipcCallAsync("getWebViewId", function (webViewId) {
+        bridgeLog("CMD", "PT UI resolved webViewId", {
+            webViewId: webViewId,
+            operation_id: payload.operation.operation_id
+        });
+
+        $se("invokeIpcOperationNoCallback", webViewId, payload.operation.operation_id, payload.operation.operation_type, payload.operation.payload);
+    });
+}
+
+function __mcpBridgeOnResult(resultJson) {
+    var resultPayload = null;
+
+    try {
+        resultPayload = resultJson ? JSON.parse(resultJson) : {};
+    } catch (error) {
+        resultPayload = {
+            operation_id: "",
+            ok: false,
+            result: {},
+            error: "Failed to parse callback JSON: " + String(error)
+        };
+    }
+
+    bridgeLog("OK", "PT UI received script engine callback", {
+        operation_id: resultPayload.operation_id,
+        ok: resultPayload.ok
+    });
+
+    completeOperation(resultPayload);
 }
 
 function pollQueue() {
@@ -187,6 +227,7 @@ function bindEvents() {
 function boot() {
     setText("pollingState", "booted");
     setError("none");
+    bridgeLog("OK", "PT UI booted", { version: BRIDGE_UI_VERSION });
     bindEvents();
     refreshStatus();
     startPolling();

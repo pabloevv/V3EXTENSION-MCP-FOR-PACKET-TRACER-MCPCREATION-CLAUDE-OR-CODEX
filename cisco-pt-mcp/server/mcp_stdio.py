@@ -4,7 +4,9 @@ import json
 import sys
 from typing import Any
 
+from .results import fail
 from .toolkit import PacketTracerTools, tool_result_content
+from .validation import ValidationError
 
 
 class MCPStdioServer:
@@ -64,8 +66,11 @@ class MCPStdioServer:
                 try:
                     payload = self.tools.call(tool_name, arguments)
                     return {"jsonrpc": "2.0", "id": request_id, "result": tool_result_content(payload)}
+                except ValidationError as exc:
+                    payload = fail(str(exc), exc.code, exc.details, tool=tool_name)
+                    return {"jsonrpc": "2.0", "id": request_id, "result": tool_result_content(payload, is_error=True)}
                 except Exception as exc:  # noqa: BLE001
-                    payload = {"status": "error", "message": str(exc), "tool": tool_name}
+                    payload = fail(str(exc), "tool_execution_error", {"tool": tool_name}, tool=tool_name)
                     return {"jsonrpc": "2.0", "id": request_id, "result": tool_result_content(payload, is_error=True)}
             raise ValueError(f"Unsupported method: {method}")
         except Exception as exc:  # noqa: BLE001

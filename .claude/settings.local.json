@@ -2,7 +2,15 @@
   "permissions": {
     "allow": [
       "WebFetch(domain:tutorials.ptnetacad.net)",
-      "WebFetch(domain:raw.githubusercontent.com)"
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(curl -s https://raw.githubusercontent.com/kimmknight/PTBuilder/main/source/main.js)",
+      "Bash(curl -s https://raw.githubusercontent.com/kimmknight/PTBuilder/main/source/window.js)",
+      "Bash(py -3.11 --version)",
+      "Bash(where py *)",
+      "Bash(where python *)",
+      "Bash(py -3.11 -m server.main --http-only)",
+      "Bash(curl *)",
+      "Bash(taskkill //F //FI \"IMAGENAME eq python.exe\")"
     ]
   }
 }

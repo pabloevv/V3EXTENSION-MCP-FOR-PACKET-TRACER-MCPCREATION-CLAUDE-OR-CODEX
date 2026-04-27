@@ -5,6 +5,7 @@ import threading
 import time
 import uuid
 from dataclasses import dataclass, field
+from datetime import datetime, UTC
 from typing import Any
 
 
@@ -13,10 +14,11 @@ class QueueOperation:
     id: str
     operation: str
     payload: dict[str, Any]
-    created_at: float = field(default_factory=time.time)
+    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     state: str = "pending"
     result: Any = None
     error: str | None = None
+    completed_at: str | None = None
 
 
 class BridgeState:
@@ -25,6 +27,7 @@ class BridgeState:
         self.connected = False
         self.session_started_at: float | None = None
         self.last_error: str | None = None
+        self.last_source: str | None = None
         self._operations: list[QueueOperation] = []
         self._pending_by_id: dict[str, QueueOperation] = {}
         self._active_operation_id: str | None = None
@@ -60,14 +63,29 @@ class BridgeState:
             self.connected = True
             self.session_started_at = time.time()
             self.last_error = None
+            self.last_source = source
             self._append_log_locked("OK", "Bridge connected", {"source": source})
             return self.status_locked()
 
     def disconnect(self, source: str = "bridge-ui") -> dict[str, Any]:
         with self._condition:
+            if self._active_operation_id is not None:
+                active_op = self._pending_by_id.get(self._active_operation_id)
+                if active_op is not None and active_op.state == "running":
+                    active_op.state = "error"
+                    active_op.error = "Bridge disconnected while operation was running"
+                    active_op.completed_at = datetime.now(UTC).isoformat()
+                    self.last_error = active_op.error
+                    self._append_log_locked(
+                        "ERROR",
+                        f"Cancelled {active_op.operation}",
+                        {"operation_id": active_op.id, "error": active_op.error},
+                    )
             self.connected = False
             self._active_operation_id = None
+            self.last_source = source
             self._append_log_locked("OK", "Bridge disconnected", {"source": source})
+            self._condition.notify_all()
             return self.status_locked()
 
     def status(self) -> dict[str, Any]:
@@ -79,6 +97,10 @@ class BridgeState:
             "status": "success",
             "connected": self.connected,
             "server_url": self.server_url,
+            "bridge": {
+                "source": self.last_source,
+                "server_url": self.server_url,
+            },
             "queue_depth": len([op for op in self._operations if op.state == "pending"]),
             "active_operation_id": self._active_operation_id,
             "last_error": self.last_error,
@@ -127,9 +149,10 @@ class BridgeState:
                         "status": "success",
                         "connected": True,
                         "operation": {
-                            "id": op.id,
-                            "type": op.operation,
+                            "operation_id": op.id,
+                            "operation_type": op.operation,
                             "payload": op.payload,
+                            "created_at": op.created_at,
                         },
                     }
             return {"status": "success", "connected": True, "operation": None}
@@ -142,16 +165,22 @@ class BridgeState:
             if ok:
                 op.state = "done"
                 op.result = result
+                op.completed_at = datetime.now(UTC).isoformat()
                 self._append_log_locked("OK", f"Completed {op.operation}", {"operation_id": operation_id, "result": result})
             else:
                 op.state = "error"
                 op.error = error or "Unknown error"
+                op.completed_at = datetime.now(UTC).isoformat()
                 self.last_error = op.error
                 self._append_log_locked("ERROR", f"Failed {op.operation}", {"operation_id": operation_id, "error": op.error})
             if self._active_operation_id == operation_id:
                 self._active_operation_id = None
             self._condition.notify_all()
-            return {"status": "success"}
+            return {
+                "status": "success",
+                "operation_id": operation_id,
+                "completed_at": op.completed_at,
+            }
 
     def export_snapshot(self) -> str:
         with self._condition:

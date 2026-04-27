@@ -4,11 +4,17 @@
     "copper_straight_through": {
       "label": "Copper Straight-Through"
     },
-    "copper_cross_over": {
+    "copper_crossover": {
       "label": "Copper Cross-Over"
     },
     "serial_dce": {
       "label": "Serial DCE"
+    },
+    "fiber": {
+      "label": "Fiber"
+    },
+    "console": {
+      "label": "Console"
     }
   }
 }

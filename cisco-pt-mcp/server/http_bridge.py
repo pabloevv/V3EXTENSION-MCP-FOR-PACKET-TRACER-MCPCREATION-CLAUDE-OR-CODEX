@@ -15,8 +15,21 @@ class BridgeHTTPRequestHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:
         return
 
+    def _set_cors(self) -> None:
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+
+    def do_OPTIONS(self) -> None:
+        self.send_response(HTTPStatus.NO_CONTENT)
+        self._set_cors()
+        self.end_headers()
+
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
+        if parsed.path == "/":
+            self._send_json({"status": "success", "service": "cisco-pt-mcp", "bridge": self.bridge_state.status()})
+            return
         if parsed.path == "/health":
             self._send_json({"status": "success", "service": "cisco-pt-mcp", "bridge": self.bridge_state.status()})
             return
@@ -53,6 +66,31 @@ class BridgeHTTPRequestHandler(BaseHTTPRequestHandler):
                 return
             self._send_json(payload)
             return
+        if parsed.path == "/log":
+            level = str(body.get("level", "INFO"))
+            message = str(body.get("message", ""))
+            data = body.get("data")
+            self.bridge_state.append_log(level, message, data if isinstance(data, dict) else None)
+            self._send_json({"status": "success"})
+            return
+        if parsed.path == "/queue/enqueue":
+            op_type = str(body.get("operation", ""))
+            op_payload = body.get("payload") or {}
+            timeout = float(body.get("timeout", 15.0))
+            if not self.bridge_state.status()["connected"]:
+                self._send_error(HTTPStatus.BAD_REQUEST, "Bridge not connected")
+                return
+            queued = self.bridge_state.enqueue_operation(op_type, op_payload)
+            try:
+                result = self.bridge_state.wait_for_result(queued.id, timeout_seconds=timeout)
+            except TimeoutError as exc:
+                self._send_error(HTTPStatus.GATEWAY_TIMEOUT, str(exc))
+                return
+            except RuntimeError as exc:
+                self._send_error(HTTPStatus.BAD_REQUEST, str(exc))
+                return
+            self._send_json({"status": "success", "operation_id": queued.id, "result": result})
+            return
         self._send_error(HTTPStatus.NOT_FOUND, f"Unknown path: {parsed.path}")
 
     def _read_json(self) -> dict[str, Any]:
@@ -65,6 +103,7 @@ class BridgeHTTPRequestHandler(BaseHTTPRequestHandler):
     def _send_error(self, status: HTTPStatus, message: str) -> None:
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
+        self._set_cors()
         self.end_headers()
         self.wfile.write(json.dumps({"status": "error", "message": message}).encode("utf-8"))
 
@@ -73,6 +112,7 @@ class BridgeHTTPRequestHandler(BaseHTTPRequestHandler):
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(encoded)))
+        self._set_cors()
         self.end_headers()
         self.wfile.write(encoded)
 

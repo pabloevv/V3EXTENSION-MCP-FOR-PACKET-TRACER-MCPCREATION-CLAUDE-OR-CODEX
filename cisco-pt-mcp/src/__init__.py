@@ -1,0 +1,1 @@
+"""Codex-facing entrypoint package."""

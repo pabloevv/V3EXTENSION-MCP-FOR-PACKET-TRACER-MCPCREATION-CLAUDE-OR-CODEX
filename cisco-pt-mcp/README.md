@@ -1,67 +1,68 @@
 # cisco-pt-mcp
 
-`cisco-pt-mcp` is a two-part integration for Claude Code/Codex and Cisco Packet Tracer:
+`cisco-pt-mcp` links Codex or Claude Code to Cisco Packet Tracer through a local Python MCP server and a PT Script Module.
 
-1. A Python MCP server that speaks MCP over stdio and runs a localhost HTTP bridge on `http://127.0.0.1:37000`.
-2. A Cisco Packet Tracer PT Script Module named `MCPBridge.pts` that adds `Extensions > MCP Bridge`, shows bridge status, and executes validated IPC operations inside Packet Tracer.
+## Overview
 
-## Current scope
+Current architecture:
 
-This repository intentionally stops at the MVP:
+`Codex / Claude Code -> MCP stdio -> Python server -> HTTP 127.0.0.1:37000 -> MCPBridge.pts -> Packet Tracer ipc`
 
-1. MCP server starts successfully.
-2. `Extensions > MCP Bridge` opens the bridge window.
-3. The `Connect` button sets `connected: true`.
-4. `pt_check_connection` returns the expected JSON shape.
-5. `pt_get_device_count` executes `ipc.network().getDeviceCount()` through Packet Tracer and returns the count.
+Current state:
 
-The remaining tools are declared but deliberately blocked until the MVP is tested end to end.
+- MCP Bridge UI works in Packet Tracer.
+- Bridge connect/disconnect works.
+- `pt_check_connection` works.
+- `pt_get_device_count` works.
+- Phase 2 server tools added for safe topology reads and controlled mutations.
 
-## Architecture
-
-`Claude/Codex -> MCP stdio -> local Python server -> HTTP localhost -> MCPBridge.pts -> Packet Tracer JavaScript -> ipc`
-
-Key constraints implemented here:
-
-- No `run_any_javascript` tool is exposed.
-- All PT actions are routed through named validated tools.
-- Operations are serialized through a single queue.
-- JSON catalogs exist for devices, ports, and cables.
-- Nonexistent ports are meant to be rejected through catalog-backed validation in the next phase.
-
-## Repository layout
+## Repository structure
 
 ```text
 cisco-pt-mcp/
+  .codex/config.toml
   catalogs/
   packet_tracer/
   server/
+  src/server.py
   pyproject.toml
   README.md
 ```
 
-## Python requirements
+Key files:
+
+- `server/main.py`: current MCP + HTTP bridge bootstrap
+- `server/http_bridge.py`: localhost bridge endpoints
+- `server/toolkit.py`: MCP tool definitions and handlers
+- `server/validation.py`: defensive validation
+- `packet_tracer/bridge_controller.js`: PT Script Module execution adapter
+- `packet_tracer/bridge_ui.html`
+- `packet_tracer/bridge_ui.css`
+- `packet_tracer/bridge_ui.js`
+
+## Requirements
 
 - Python `3.11+`
+- Cisco Packet Tracer with Script Modules enabled
+- MCPBridge PT Script Module installed and running
 
-This workspace does not currently have Python installed, so runtime verification could not be completed here.
+## Run the Python server
 
-## Start the server
-
-From `cisco-pt-mcp/`:
+From project root:
 
 ```powershell
 py -3.11 -m pip install -e .
-py -3.11 -m server.main
+py -3.11 -m src.server
 ```
 
-If you want only the local HTTP bridge for PT-side testing:
+Alternate if `python` is on PATH:
 
 ```powershell
-py -3.11 -m server.main --http-only
+python -m pip install -e .
+python -m src.server
 ```
 
-The bridge listens on:
+HTTP bridge endpoints:
 
 - `GET /health`
 - `GET /bridge/status`
@@ -70,147 +71,284 @@ The bridge listens on:
 - `POST /bridge/clear-log`
 - `GET /queue/next`
 - `POST /queue/result`
+- `POST /log`
 
-## Claude Code configuration
+## Connecting from Codex
 
-Example MCP server entry:
+### Global Codex config
+
+File: `~/.codex/config.toml`
+
+```toml
+[mcp_servers.cisco-pt-mcp]
+command = "python"
+args = ["-m", "src.server"]
+cwd = "D:\\AA_IA_PROYECTOS\\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\\cisco-pt-mcp"
+startup_timeout_sec = 20
+tool_timeout_sec = 120
+enabled = true
+```
+
+### Project-local Codex config
+
+File: `.codex/config.toml`
+
+```toml
+[mcp_servers.cisco-pt-mcp]
+command = "python"
+args = ["-m", "src.server"]
+cwd = "D:\\AA_IA_PROYECTOS\\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\\cisco-pt-mcp"
+startup_timeout_sec = 20
+tool_timeout_sec = 120
+enabled = true
+```
+
+Project-local example already exists at `.codex/config.toml`.
+
+### Codex verification checklist
+
+1. Start server:
+
+```powershell
+python -m src.server
+```
+
+2. Open Packet Tracer.
+3. Open `Extensions > MCP Bridge`.
+4. Click `Connect`.
+5. In Codex, verify:
+   - Codex sees `cisco-pt-mcp`
+   - Codex lists MCP tools
+   - `pt_check_connection` returns `connected: true`
+   - `pt_get_device_count` returns live Packet Tracer count
+
+Expected `pt_check_connection`:
 
 ```json
 {
-  "mcpServers": {
-    "cisco-pt-mcp": {
-      "command": "py",
-      "args": ["-3.11", "-m", "server.main"],
-      "cwd": "D:\\AA_IA_PROYECTOS\\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\\cisco-pt-mcp"
+  "status": "success",
+  "message": "Bridge connection status retrieved",
+  "connected": true,
+  "bridge": {
+    "source": "packet-tracer-ui",
+    "server_url": "http://127.0.0.1:37000"
+  },
+  "data": {
+    "connected": true,
+    "bridge": {
+      "source": "packet-tracer-ui",
+      "server_url": "http://127.0.0.1:37000"
     }
   }
 }
 ```
 
-## Codex configuration
+Expected `pt_get_device_count`:
 
-Use the same stdio launch target:
+```json
+{
+  "status": "success",
+  "message": "Device count retrieved from Packet Tracer",
+  "connected": true,
+  "device_count": 0,
+  "data": {
+    "device_count": 0
+  }
+}
+```
 
-- command: `py`
-- args: `["-3.11", "-m", "server.main"]`
+## Connecting from Claude Code
+
+Use same stdio launch target:
+
+- command: `python`
+- args: `["-m", "src.server"]`
 - cwd: `D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp`
 
-## Build and install `MCPBridge.pts` in Packet Tracer
+## Install MCPBridge in Packet Tracer
 
-Packet Tracer PT Script Modules are encrypted `.pts` files generated by Packet Tracer. The source files in [`packet_tracer`](./packet_tracer) are the real module source; the final `MCPBridge.pts` artifact must be exported from Packet Tracer.
-
-### Create the module
-
-1. Open Cisco Packet Tracer.
-2. Go to `Extensions > Scripting > New PT Script Module`.
-3. Set the module name to `MCPBridge`.
-4. In the startup configuration, choose `On Startup` or `On Demand`.
-5. In privileges, enable the minimum IPC/UI permissions required for:
-   - main menu manipulation
-   - web views
-   - `ipc.network()`
-   - HTTP network access to `127.0.0.1:37000`
-
-### Add the script file
-
-1. Open the Script Engine area.
-2. Add a script file named `bridge_controller.js`.
-3. Paste in the contents from [`packet_tracer/bridge_controller.js`](./packet_tracer/bridge_controller.js).
-
-### Add the custom interface
-
-1. Open the Custom Interface area.
-2. Import these files from [`packet_tracer`](./packet_tracer):
-   - `bridge_ui.html`
-   - `bridge_ui.css`
-   - `bridge_ui.js`
-3. Ensure the web view entry page is `bridge_ui.html`.
-
-### Export the encrypted PT module
-
-1. Save the script module.
-2. Use the PT scripting interface export action to export the module as `MCPBridge.pts`.
-
-### Install the module
-
-1. In Packet Tracer, go to `Extensions > Scripting > Configure PT Script Modules`.
-2. Add `MCPBridge.pts`.
-3. Start or enable the module.
-4. Confirm that `Extensions > MCP Bridge` appears.
-
-## MVP test procedure
-
-### 1. Start the server
-
-Run:
-
-```powershell
-py -3.11 -m server.main
-```
-
-### 2. Open Packet Tracer bridge UI
+Packet Tracer exports encrypted `.pts` files itself. Source lives in `packet_tracer/`.
 
 1. Open Packet Tracer.
-2. Install and start `MCPBridge.pts`.
-3. Click `Extensions > MCP Bridge`.
+2. Go to `Extensions > Scripting > New PT Script Module`.
+3. Name module `MCPBridge`.
+4. Add `bridge_controller.js` in Script Engine.
+5. Import `bridge_ui.html`, `bridge_ui.css`, `bridge_ui.js` in Custom Interfaces.
+6. Save and export module as `MCPBridge.pts`.
+7. Install from `Extensions > Scripting > Configure PT Script Modules`.
+8. Start module.
+9. Open `Extensions > MCP Bridge`.
 
-Expected:
+Required PT privileges:
 
-- Status shows `Disconnected`.
-- Server field shows `http://127.0.0.1:37000`.
-- Buttons exist: `Connect`, `Disconnect`, `Clear Log`.
-- Log panel is visible.
+- menu access
+- web views
+- `ipc.network()`
+- logical workspace access
+- localhost HTTP access to `127.0.0.1:37000`
 
-### 3. Connect the bridge
+## Phase 2 tools
 
-Click `Connect`.
-
-Expected:
-
-- Status changes to `Connected`.
-- `GET /bridge/status` returns `"connected": true`.
-- The log shows `OK Bridge connected`.
-
-### 4. Test `pt_check_connection`
-
-Expected tool result:
-
-```json
-{
-  "status": "success",
-  "connected": true
-}
-```
-
-### 5. Test `pt_get_device_count`
-
-Expected flow:
-
-1. MCP tool queues `get_device_count`.
-2. PT UI polls `GET /queue/next`.
-3. PT calls `ipc.network().getDeviceCount()`.
-4. PT posts the result to `POST /queue/result`.
-5. MCP tool returns:
-
-```json
-{
-  "status": "success",
-  "connected": true,
-  "device_count": 0
-}
-```
-
-The exact `device_count` value depends on the currently open topology.
-
-## Available MCP tools
+Active now:
 
 - `pt_check_connection`
 - `pt_get_device_count`
+- `pt_get_topology`
+- `pt_clear_workspace`
 - `pt_add_device`
 - `pt_connect_devices`
-- `pt_send_cli_commands`
 - `pt_configure_pc_ip`
-- `pt_export_topology`
+- `pt_send_cli_commands`
 - `pt_validate`
+- `pt_export_topology`
 
-Only the first two are active in this MVP.
+## Tool behavior
+
+### `pt_check_connection`
+
+Returns bridge status plus source and server URL.
+
+### `pt_get_device_count`
+
+Executes:
+
+```javascript
+ipc.network().getDeviceCount()
+```
+
+### `pt_get_topology`
+
+Returns:
+
+- device count
+- link count
+- devices with model, type, coordinates, ports
+- links with endpoint names and ports
+
+### `pt_clear_workspace`
+
+Removes all devices from logical workspace. Use with care.
+
+### `pt_add_device`
+
+Validated inputs:
+
+- `device_model`
+- `device_name`
+- `x`
+- `y`
+
+### `pt_connect_devices`
+
+Validated inputs:
+
+- left device name
+- left model
+- left port
+- right device name
+- right model
+- right port
+- cable type
+
+### `pt_configure_pc_ip`
+
+Validated IPv4 config:
+
+- device name
+- model
+- IP
+- subnet mask
+- optional gateway
+- optional DNS
+
+### `pt_send_cli_commands`
+
+Modes:
+
+- `exec`
+- `config`
+
+Server-side normalization:
+
+- exec: `end`, `enable`, then commands
+- config: `end`, `enable`, `configure terminal`, commands, `end`, `write memory`
+
+### `pt_validate`
+
+Current checks:
+
+- bridge connection
+- duplicate device names
+- topology snapshot consistency
+
+### `pt_export_topology`
+
+Returns same structured topology payload as `pt_get_topology`.
+
+## Catalogs
+
+Current validated catalogs:
+
+- `catalogs/devices.json`
+- `catalogs/ports.json`
+- `catalogs/cables.json`
+
+Current minimum supported models:
+
+- routers: `1941`, `2901`, `2911`
+- switches: `2960-24TT`, `3560`
+- end devices: `PC-PT`, `Laptop-PT`, `Server-PT`
+
+Current minimum supported cable types:
+
+- `copper_straight_through`
+- `copper_crossover`
+- `serial_dce`
+- `fiber`
+- `console`
+
+## Testing now
+
+Recommended order:
+
+1. `pt_check_connection`
+2. `pt_get_device_count`
+3. `pt_get_topology`
+4. `pt_add_device`
+5. `pt_connect_devices`
+6. `pt_configure_pc_ip`
+7. `pt_send_cli_commands`
+8. `pt_validate`
+9. `pt_export_topology`
+
+Do not jump to template topology generation yet.
+
+## Known limitations
+
+- No `run_any_javascript` tool by design.
+- No template-based topology creator yet.
+- CLI output capture depends on Packet Tracer device IPC behavior and may need one more hardening pass.
+- `pt_validate` is still basic; deeper cable compatibility rules come next.
+- Pure unit tests not added yet.
+- This workspace originally lacked Python runtime, so local automated verification from this agent session is still partial.
+
+## Troubleshooting
+
+If Codex cannot see tools:
+
+1. Confirm `python -m src.server` starts without error.
+2. Confirm Codex config `cwd` points to project root.
+3. Confirm Packet Tracer bridge is connected.
+
+If tool waits forever:
+
+1. Confirm MCP Bridge UI shows `Connected`.
+2. Confirm PT module is running.
+3. Confirm `bridge_ui.js` is updated to consume `operation_id` and `operation_type`.
+4. Check bridge log for `CMD`, `OK`, `ERROR`.
+
+If PT operation fails:
+
+1. Verify model name exists in `catalogs/devices.json`.
+2. Verify port name exists in `catalogs/ports.json`.
+3. Verify cable type exists in `catalogs/cables.json`.

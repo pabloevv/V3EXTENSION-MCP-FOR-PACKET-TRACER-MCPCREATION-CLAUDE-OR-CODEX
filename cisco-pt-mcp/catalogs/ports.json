@@ -2,6 +2,10 @@
   "schema_version": 1,
   "ports": {
     "pc_fast_ethernet": ["FastEthernet0"],
+    "laptop_fast_ethernet": ["FastEthernet0"],
+    "server_fast_ethernet": ["FastEthernet0"],
+    "router_1941": ["GigabitEthernet0/0", "GigabitEthernet0/1"],
+    "router_2901": ["GigabitEthernet0/0", "GigabitEthernet0/1"],
     "switch_2960_24tt": [
       "FastEthernet0/1",
       "FastEthernet0/2",
@@ -27,6 +31,22 @@
       "FastEthernet0/22",
       "FastEthernet0/23",
       "FastEthernet0/24",
+      "GigabitEthernet0/1",
+      "GigabitEthernet0/2"
+    ],
+    "switch_3560_24ps": [
+      "FastEthernet0/1",
+      "FastEthernet0/2",
+      "FastEthernet0/3",
+      "FastEthernet0/4",
+      "FastEthernet0/5",
+      "FastEthernet0/6",
+      "FastEthernet0/7",
+      "FastEthernet0/8",
+      "FastEthernet0/9",
+      "FastEthernet0/10",
+      "FastEthernet0/11",
+      "FastEthernet0/12",
       "GigabitEthernet0/1",
       "GigabitEthernet0/2"
     ],

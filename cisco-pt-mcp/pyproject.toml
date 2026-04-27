@@ -15,4 +15,4 @@ dependencies = []
 cisco-pt-mcp = "server.main:main"
 
 [tool.setuptools]
-packages = ["server"]
+packages = ["server", "src"]

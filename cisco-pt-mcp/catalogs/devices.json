@@ -1,17 +1,69 @@
 {
   "schema_version": 1,
   "devices": {
-    "PC-PT": {
-      "label": "PC",
-      "ports_catalog": "pc_fast_ethernet"
+    "1941": {
+      "category": "router",
+      "packet_tracer_model": "1941",
+      "supports_cli": true,
+      "ports_catalog": "router_1941",
+      "device_type_code": 0,
+      "aliases": ["router1941", "cisco1941", "r1941"]
+    },
+    "2901": {
+      "category": "router",
+      "packet_tracer_model": "2901",
+      "supports_cli": true,
+      "ports_catalog": "router_2901",
+      "device_type_code": 0,
+      "aliases": ["router2901", "cisco2901", "r2901"]
     },
     "2960-24TT": {
-      "label": "Cisco 2960-24TT",
-      "ports_catalog": "switch_2960_24tt"
+      "category": "switch",
+      "packet_tracer_model": "2960-24TT",
+      "supports_cli": true,
+      "ports_catalog": "switch_2960_24tt",
+      "device_type_code": 1,
+      "aliases": ["switch2960", "cisco2960", "2960"]
     },
     "2911": {
-      "label": "Cisco 2911",
-      "ports_catalog": "router_2911"
+      "category": "router",
+      "packet_tracer_model": "2911",
+      "supports_cli": true,
+      "ports_catalog": "router_2911",
+      "device_type_code": 0,
+      "aliases": ["router2911", "cisco2911", "r2911"]
+    },
+    "3560": {
+      "category": "multilayer_switch",
+      "packet_tracer_model": "3560-24PS",
+      "supports_cli": true,
+      "ports_catalog": "switch_3560_24ps",
+      "device_type_code": 16,
+      "aliases": ["3560-24PS", "switch3560", "cisco3560"]
+    },
+    "PC-PT": {
+      "category": "pc",
+      "packet_tracer_model": "PC-PT",
+      "supports_cli": false,
+      "ports_catalog": "pc_fast_ethernet",
+      "device_type_code": 8,
+      "aliases": ["pc", "desktop"]
+    },
+    "Laptop-PT": {
+      "category": "laptop",
+      "packet_tracer_model": "Laptop-PT",
+      "supports_cli": false,
+      "ports_catalog": "laptop_fast_ethernet",
+      "device_type_code": 17,
+      "aliases": ["laptop"]
+    },
+    "Server-PT": {
+      "category": "server",
+      "packet_tracer_model": "Server-PT",
+      "supports_cli": false,
+      "ports_catalog": "server_fast_ethernet",
+      "device_type_code": 9,
+      "aliases": ["server"]
     }
   }
 }
