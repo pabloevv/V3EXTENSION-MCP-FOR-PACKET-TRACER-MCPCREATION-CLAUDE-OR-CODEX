@@ -25,6 +25,7 @@ from .catalog import Catalogs
 from .neocampus import build_neocampus_university_package
 from .neocampus_reports import write_status_artifacts
 from .results import ok
+from .simple_feature_demo import build_simple_feature_demo_package, build_simple_feature_demo_profile
 from .smart_university_profile import build_smart_university_profile
 from .validation import CatalogValidator, ValidationError, validate_cli_mode, validate_ipv4, validate_subnet_mask
 
@@ -157,6 +158,31 @@ class PacketTracerTools:
                     "additionalProperties": False,
                 },
                 handler=self._build_neocampus_university,
+            ),
+            "pt_build_simple_feature_demo": ToolDefinition(
+                name="pt_build_simple_feature_demo",
+                description="Generate a compact feature-demo topology package and optionally execute it in Packet Tracer.",
+                input_schema={
+                    "type": "object",
+                    "properties": {
+                        "execute": {"type": "boolean"},
+                        "clear_workspace_first": {"type": "boolean"},
+                    },
+                    "additionalProperties": False,
+                },
+                handler=self._build_simple_feature_demo,
+            ),
+            "create_simple_feature_demo_topology": ToolDefinition(
+                name="create_simple_feature_demo_topology",
+                description="Build the compact feature-demo topology, then attempt server, wireless, IoT, and canvas automation.",
+                input_schema={
+                    "type": "object",
+                    "properties": {
+                        "clear_workspace_first": {"type": "boolean"},
+                    },
+                    "additionalProperties": False,
+                },
+                handler=self._create_simple_feature_demo_topology,
             ),
             "create_neocampus_full_topology": ToolDefinition(
                 name="create_neocampus_full_topology",
@@ -629,6 +655,28 @@ class PacketTracerTools:
             bridge=self._bridge_metadata(),
         )
 
+    def _build_simple_feature_demo(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        package = build_simple_feature_demo_package()
+        if not bool(arguments.get("execute", False)):
+            return ok(
+                "Simple feature demo package generated",
+                data=package,
+                connected=self.bridge_state.status()["connected"],
+                bridge=self._bridge_metadata(),
+            )
+
+        if bool(arguments.get("clear_workspace_first", False)):
+            self._clear_workspace({})
+
+        execution_results = self._execute_neocampus_runtime_steps(package["runtime_operations"])
+        topology = self._queue_operation("get_topology", {})
+        return ok(
+            "Simple feature demo supported runtime steps executed",
+            data={"package": package, "executed_steps": execution_results, "topology": topology},
+            connected=True,
+            bridge=self._bridge_metadata(),
+        )
+
     def _execute_neocampus_runtime_steps(self, runtime_operations: list[dict[str, Any]]) -> list[dict[str, Any]]:
         execution_results: list[dict[str, Any]] = []
         for step in runtime_operations:
@@ -791,6 +839,41 @@ class PacketTracerTools:
                 "operation_results": operation_results,
                 "validation": validation,
                 "artifacts": state["artifact_paths"],
+                "topology": topology,
+            },
+            connected=True,
+            bridge=self._bridge_metadata(),
+        )
+
+    def _create_simple_feature_demo_topology(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        package = build_simple_feature_demo_package()
+        if bool(arguments.get("clear_workspace_first", False)):
+            self._clear_workspace({})
+
+        base_runtime = self._execute_neocampus_runtime_steps(package["runtime_operations"])
+        service_bundle = self._queue_operation("configure_server_services", {"profile": build_simple_feature_demo_profile()}, timeout_seconds=180.0)
+        wireless = self._queue_operation("configure_wireless", {"profile": build_simple_feature_demo_profile()}, timeout_seconds=180.0)
+        iot_devices = self._queue_operation("create_iot_devices", {"profile": build_simple_feature_demo_profile()}, timeout_seconds=180.0)
+        iot_registration = self._queue_operation("register_iot_devices", {"profile": build_simple_feature_demo_profile()}, timeout_seconds=180.0)
+        canvas_rectangles = self._queue_operation("create_canvas_rectangles", {"profile": build_simple_feature_demo_profile()}, timeout_seconds=120.0)
+        canvas_notes = self._queue_operation("create_canvas_notes", {"profile": build_simple_feature_demo_profile()}, timeout_seconds=120.0)
+        validation = self._queue_operation("validate_neocampus_topology", {"profile": build_simple_feature_demo_profile()}, timeout_seconds=180.0)
+
+        topology = self._queue_operation("get_topology", {})
+        return ok(
+            "Simple feature demo topology build completed",
+            data={
+                "package_name": package["name"],
+                "operation_results": {
+                    "base_runtime": {"success": True, "executed_steps": base_runtime},
+                    "server_services": service_bundle,
+                    "wireless": wireless,
+                    "iot_devices": iot_devices,
+                    "iot_registration": iot_registration,
+                    "canvas_rectangles": canvas_rectangles,
+                    "canvas_notes": canvas_notes,
+                },
+                "validation": validation,
                 "topology": topology,
             },
             connected=True,

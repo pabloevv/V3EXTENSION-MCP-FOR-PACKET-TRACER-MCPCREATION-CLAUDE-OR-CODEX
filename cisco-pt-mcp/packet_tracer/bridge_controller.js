@@ -1963,7 +1963,7 @@ function createCanvasRectangles(profile) {
         limitations: []
     };
     for (var i = 0; i < profile.canvas.areas.length; i++) {
-        result.shapes.push(createCanvasAreaShape(workspace, profile.canvas.areas[i], result));
+        result.shapes.push(createCanvasAreaShape(workspace, normalizeCanvasArea(profile.canvas.areas[i]), result));
     }
     result.success = result.shapes.length === profile.canvas.areas.length;
     if (!result.rectangle_api_available) {
@@ -2010,6 +2010,9 @@ function createCanvasNotes(profile) {
         result.notes.push({
             area_name: notes[i].area_name,
             id: noteId,
+            x: notes[i].x,
+            y: notes[i].y,
+            layer: notes[i].layer,
             text: safeStringCall(workspace, "getCanvasNoteText", [noteId]),
             valid: safeStringCall(workspace, "getCanvasNoteText", [noteId]) === notes[i].text
         });
@@ -2021,13 +2024,13 @@ function createCanvasNotes(profile) {
 function buildAreaNotesFromProfile(profile) {
     var notes = [];
     for (var i = 0; i < profile.canvas.areas.length; i++) {
-        var area = profile.canvas.areas[i];
+        var area = normalizeCanvasArea(profile.canvas.areas[i]);
         var vlan = findProfileVlanForArea(profile, area.name);
         notes.push({
             area_name: area.name,
-            x: area.note_x,
-            y: area.note_y,
-            layer: area.layer + 0.1,
+            x: getCanvasNoteX(area),
+            y: getCanvasNoteY(area),
+            layer: getCanvasNoteLayer(area),
             text: area.note_lines && area.note_lines.length ? area.note_lines.join("\n") : (vlan ? [
                 "AREA: " + (vlan.area_name || area.name),
                 "VLAN: " + vlan.vlan_id,
@@ -2044,6 +2047,35 @@ function buildAreaNotesFromProfile(profile) {
         });
     }
     return notes;
+}
+
+function normalizeCanvasArea(area) {
+    var normalized = {};
+    var key = "";
+    for (key in area) {
+        normalized[key] = area[key];
+    }
+    normalized.start_x = intOrDefault(area.start_x, 20);
+    normalized.start_y = intOrDefault(area.start_y, 20);
+    normalized.end_x = intOrDefault(area.end_x, normalized.start_x + 120);
+    normalized.end_y = intOrDefault(area.end_y, normalized.start_y + 120);
+    normalized.layer = intOrDefault(area.layer, 1);
+    normalized.note_layer = intOrDefault(area.note_layer, normalized.layer + 1000);
+    normalized.note_x = intOrDefault(area.note_x, normalized.start_x + 15);
+    normalized.note_y = intOrDefault(area.note_y, normalized.start_y + 15);
+    return normalized;
+}
+
+function getCanvasNoteX(area) {
+    return intOrDefault(area.note_x, intOrDefault(area.start_x, 20) + 15);
+}
+
+function getCanvasNoteY(area) {
+    return intOrDefault(area.note_y, intOrDefault(area.start_y, 20) + 15);
+}
+
+function getCanvasNoteLayer(area) {
+    return intOrDefault(area.note_layer, intOrDefault(area.layer, 1) + 1000);
 }
 
 function findProfileVlanForArea(profile, areaName) {

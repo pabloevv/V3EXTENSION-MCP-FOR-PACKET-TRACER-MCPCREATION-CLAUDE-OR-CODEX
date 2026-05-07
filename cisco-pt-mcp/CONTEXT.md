@@ -701,3 +701,135 @@ Once `pt_ping` is stable, the path to:
 - IoT tests
 
 becomes much cleaner and much safer.
+
+## 21. Simple feature demo flow
+
+There is now a second reusable demo path in addition to NeoCampus:
+
+- [server/simple_feature_demo.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\server\simple_feature_demo.py)
+  Builds the compact `simple_feature_demo` profile plus its executable runtime package.
+
+Related MCP tools in [server/toolkit.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\server\toolkit.py):
+
+- `pt_build_simple_feature_demo`
+- `create_simple_feature_demo_topology`
+
+Execution model:
+
+1. Build base wired topology from `_BASE_RUNTIME_DEVICES`.
+2. Push router/switch CLI baseline.
+3. Configure static server IPs and DHCP mode on demo PCs.
+4. Attempt service, wireless, IoT, rectangle, and note automation through PT-side runtime ops.
+
+Important:
+
+- simple demo is intentionally smaller than NeoCampus
+- it is the best current practice/lab target when fast iteration matters
+- remaining blockers are still mostly PT runtime/API limits, not topology generation
+
+## 22. Canvas placement rules
+
+Simple-demo canvas geometry is no longer hand-placed with fragile fixed note coordinates.
+
+Source of truth:
+
+- `_CANVAS_AREA_SPECS` in [server/simple_feature_demo.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\server\simple_feature_demo.py)
+
+Current behavior:
+
+- each area declares `device_names`, `padding`, `min_size`, `layer`, and `color`
+- Python computes `start_x`, `start_y`, `end_x`, `end_y`
+- notes are placed from computed area bounds, not guessed manually
+- note Y is intentionally above the first device band so note text stays visible
+- note layer is explicitly higher than area layer using `note_layer`
+
+PT-side normalization in [packet_tracer/bridge_controller.js](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\packet_tracer\bridge_controller.js):
+
+- `normalizeCanvasArea(...)`
+- `getCanvasNoteX(...)`
+- `getCanvasNoteY(...)`
+- `getCanvasNoteLayer(...)`
+
+This matters because older note logic used:
+
+- fixed `note_x`
+- fixed `note_y`
+- `layer + 0.1`
+
+That was too weak for reliable visibility and too brittle for future profile changes.
+
+## 23. Tests for simple demo placement
+
+New coverage:
+
+- [tests/test_simple_feature_demo.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\tests\test_simple_feature_demo.py)
+
+What it verifies:
+
+- each computed canvas area encloses its mapped devices
+- each note is above its device cluster
+- each note layer is above area layer
+- wireless and IoT areas preserve minimum room
+
+Last local check run:
+
+- `python -m unittest discover -s tests -p "test_*.py"`
+- result: `15 tests OK`
+
+Live PT smoke check status for this session:
+
+- `packet_tracer_v2` readiness call failed with `All connection attempts failed`
+- so local tests passed, but real PT canvas verification still requires bridge/PT session online and reloaded
+
+## 24. Generic topology layout engine
+
+New reusable layout engine:
+
+- [server/topology_layout.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\server\topology_layout.py)
+
+Why it exists:
+
+- avoid hardcoded `x` / `y` placement for every future topology
+- avoid hardcoded area naming for every future topology
+- let device count drive area sizing and slot placement
+- attach stable metadata for later automation and validation
+
+Current behavior:
+
+- areas are declared by `key`, optional `name`, `band`, `order`, color, and sizing hints
+- devices are declared by `area_key`, model, count or explicit names, and extra metadata
+- missing areas are auto-created
+- unnamed areas become `Area NN - <Title>`
+- unnamed devices can be generated from `name_prefix` + sequence
+- every device gets:
+  - `layout_device_id`
+  - `creation_index`
+  - `area_id`
+  - `slot_index`
+  - `slot_row`
+  - `slot_col`
+
+Placement model:
+
+- each band is laid out left-to-right
+- band rows stack top-to-bottom
+- area width/height grows from:
+  - device count
+  - column count
+  - slot spacing
+  - padding
+  - minimum size
+- note position stays above device rows
+
+Simple demo now consumes this engine instead of owning fixed coordinate tables directly.
+
+Tests:
+
+- [tests/test_topology_layout.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\tests\test_topology_layout.py)
+
+What it proves:
+
+- automatic area names work
+- automatic device names work
+- device IDs and slot metadata are assigned
+- generated device positions stay inside generated areas
