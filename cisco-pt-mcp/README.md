@@ -167,7 +167,7 @@ Use same stdio launch target:
 
 ## Install MCPBridge in Packet Tracer
 
-Packet Tracer exports encrypted `.pts` files itself. Source lives in `packet_tracer/`.
+Packet Tracer exports encrypted `.pts` files itself. Only the actual PT module payload lives in `packet_tracer/`. NeoCampus planning/support JS lives in `neocampus_support/` and does not need to be imported into Packet Tracer.
 
 1. Open Packet Tracer.
 2. Go to `Extensions > Scripting > New PT Script Module`.
@@ -199,6 +199,7 @@ Active now:
 - `pt_generate_dhcp_pools`
 - `pt_generate_acl_config`
 - `pt_create_topology_from_template`
+- `pt_build_neocampus_university`
 - `pt_get_topology`
 - `pt_clear_workspace`
 - `pt_add_device`
@@ -208,6 +209,21 @@ Active now:
 - `pt_send_cli_commands`
 - `pt_validate`
 - `pt_export_topology`
+- `create_neocampus_full_topology`
+- `configure_all_server_services`
+- `configure_dhcp_service`
+- `configure_dns_service`
+- `configure_mail_service`
+- `configure_web_service`
+- `configure_ftp_service`
+- `configure_iot_service`
+- `configure_wireless`
+- `create_iot_devices`
+- `register_iot_devices`
+- `create_canvas_rectangles`
+- `create_canvas_notes`
+- `validate_neocampus_topology`
+- `export_neocampus_status_report`
 
 Available MCP resources:
 
@@ -308,6 +324,30 @@ This currently generates:
 - wireless and IoT capability warnings
 
 Runtime execution of this advanced template is not fully supported yet.
+
+### `pt_build_neocampus_university`
+
+Builds reusable NeoCampus University package for:
+
+- hierarchical device/layout plan
+- VLAN/IP/DHCP/ACL/NAT config bundles
+- server, wireless, and IoT documentation bundle
+- ordered runtime steps for supported Packet Tracer automation
+
+If `execute: true`, current V3 bridge will automate supported steps only:
+
+- place supported routers, switches, servers, and PCs
+- cable supported links
+- apply router/switch CLI baseline
+- assign static IPs to servers
+- switch PCs to DHCP mode
+
+Still manual after execution:
+
+- DHCP/DNS/MAIL/WEB/FTP service-tab setup on servers
+- AP setup
+- wireless client join
+- IoT device placement/registration
 
 ### `pt_clear_workspace`
 

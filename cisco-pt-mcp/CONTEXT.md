@@ -106,8 +106,11 @@ Responsibilities:
 - [packet_tracer/bridge_ui.js](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\packet_tracer\bridge_ui.js)
   Bridge UI behavior, polling loop, result callback, log formatting.
 
-- [packet_tracer/MCPBridge.pts.source.md](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\packet_tracer\MCPBridge.pts.source.md)
+- [MCPBridge.pts.source.md](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\MCPBridge.pts.source.md)
   Source notes for PT module packaging.
+
+- [neocampus_support/README.md](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\neocampus_support\README.md)
+  Clarifies that the NeoCampus helper JS files are repo-side support assets and not PT module payload files.
 
 ## 3.3 Catalogs
 
@@ -216,6 +219,7 @@ Current implemented tools in [server/toolkit.py](D:\AA_IA_PROYECTOS\V3EXTENSION-
 - `pt_generate_dhcp_pools`
 - `pt_generate_acl_config`
 - `pt_create_topology_from_template`
+- `pt_build_neocampus_university`
 - `pt_get_device_count`
 - `pt_get_topology`
 - `pt_clear_workspace`
@@ -291,6 +295,9 @@ These are pure reusable generators and planners. They do not pretend to prove ru
 - `pt_create_topology_from_template`
   Generates advanced reusable topology plans. Current advanced template:
   `campus_vlan_dhcp_acl_iot`
+
+- `pt_build_neocampus_university`
+  Generates V3-specific NeoCampus package plus ordered runtime operations for supported automation scope. It can also execute supported steps directly through existing safe tools.
 
 ### 8.4 `pt_add_device`
 

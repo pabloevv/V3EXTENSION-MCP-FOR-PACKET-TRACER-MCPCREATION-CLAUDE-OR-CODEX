@@ -22,7 +22,10 @@ from .advanced import (
 )
 from .bridge_state import BridgeState
 from .catalog import Catalogs
+from .neocampus import build_neocampus_university_package
+from .neocampus_reports import write_status_artifacts
 from .results import ok
+from .smart_university_profile import build_smart_university_profile
 from .validation import CatalogValidator, ValidationError, validate_cli_mode, validate_ipv4, validate_subnet_mask
 
 
@@ -141,6 +144,115 @@ class PacketTracerTools:
                     "additionalProperties": False,
                 },
                 handler=self._create_topology_from_template,
+            ),
+            "pt_build_neocampus_university": ToolDefinition(
+                name="pt_build_neocampus_university",
+                description="Generate reusable NeoCampus University topology package and optionally execute supported runtime steps in Packet Tracer.",
+                input_schema={
+                    "type": "object",
+                    "properties": {
+                        "execute": {"type": "boolean"},
+                        "clear_workspace_first": {"type": "boolean"},
+                    },
+                    "additionalProperties": False,
+                },
+                handler=self._build_neocampus_university,
+            ),
+            "create_neocampus_full_topology": ToolDefinition(
+                name="create_neocampus_full_topology",
+                description="Build the NeoCampus University topology end-to-end, attempt service and GUI automation, validate it, and export a status report.",
+                input_schema={
+                    "type": "object",
+                    "properties": {
+                        "clear_workspace_first": {"type": "boolean"},
+                    },
+                    "additionalProperties": False,
+                },
+                handler=self._create_neocampus_full_topology,
+            ),
+            "configure_all_server_services": ToolDefinition(
+                name="configure_all_server_services",
+                description="Configure DHCP, DNS, MAIL, WEB, FTP, and IoT registration services on the NeoCampus servers.",
+                input_schema={"type": "object", "properties": {}, "additionalProperties": False},
+                handler=self._configure_all_server_services,
+            ),
+            "configure_dhcp_service": ToolDefinition(
+                name="configure_dhcp_service",
+                description="Configure the DHCP service on DHCP-SRV and verify the required pools.",
+                input_schema={"type": "object", "properties": {}, "additionalProperties": False},
+                handler=self._configure_dhcp_service,
+            ),
+            "configure_dns_service": ToolDefinition(
+                name="configure_dns_service",
+                description="Configure the DNS service on DNS-SRV and verify the required DNS records.",
+                input_schema={"type": "object", "properties": {}, "additionalProperties": False},
+                handler=self._configure_dns_service,
+            ),
+            "configure_mail_service": ToolDefinition(
+                name="configure_mail_service",
+                description="Configure SMTP, POP3, mail users, and a sample email client profile for NeoCampus.",
+                input_schema={"type": "object", "properties": {}, "additionalProperties": False},
+                handler=self._configure_mail_service,
+            ),
+            "configure_web_service": ToolDefinition(
+                name="configure_web_service",
+                description="Configure the NeoCampus web server content and enable HTTP/HTTPS where available.",
+                input_schema={"type": "object", "properties": {}, "additionalProperties": False},
+                handler=self._configure_web_service,
+            ),
+            "configure_ftp_service": ToolDefinition(
+                name="configure_ftp_service",
+                description="Configure the FTP service and required FTP users on FTP-SRV.",
+                input_schema={"type": "object", "properties": {}, "additionalProperties": False},
+                handler=self._configure_ftp_service,
+            ),
+            "configure_iot_service": ToolDefinition(
+                name="configure_iot_service",
+                description="Attempt to configure the IoT registration server and validate the IoT account on IOT-SRV.",
+                input_schema={"type": "object", "properties": {}, "additionalProperties": False},
+                handler=self._configure_iot_service,
+            ),
+            "configure_wireless": ToolDefinition(
+                name="configure_wireless",
+                description="Attempt to place/configure the NeoCampus access points and wireless clients.",
+                input_schema={"type": "object", "properties": {}, "additionalProperties": False},
+                handler=self._configure_wireless,
+            ),
+            "create_iot_devices": ToolDefinition(
+                name="create_iot_devices",
+                description="Attempt to place the required NeoCampus IoT devices using the Packet Tracer API.",
+                input_schema={"type": "object", "properties": {}, "additionalProperties": False},
+                handler=self._create_iot_devices,
+            ),
+            "register_iot_devices": ToolDefinition(
+                name="register_iot_devices",
+                description="Attempt to register placed IoT devices against IOT-SRV.",
+                input_schema={"type": "object", "properties": {}, "additionalProperties": False},
+                handler=self._register_iot_devices,
+            ),
+            "create_canvas_rectangles": ToolDefinition(
+                name="create_canvas_rectangles",
+                description="Attempt to create native Packet Tracer area rectangles or the closest native outline fallback.",
+                input_schema={"type": "object", "properties": {}, "additionalProperties": False},
+                handler=self._create_canvas_rectangles,
+            ),
+            "create_canvas_notes": ToolDefinition(
+                name="create_canvas_notes",
+                description="Create native Packet Tracer notes for the NeoCampus topology areas.",
+                input_schema={"type": "object", "properties": {}, "additionalProperties": False},
+                handler=self._create_canvas_notes,
+            ),
+            "validate_neocampus_topology": ToolDefinition(
+                name="validate_neocampus_topology",
+                description="Run rubric-level validation against the NeoCampus topology and its configured services.",
+                input_schema={"type": "object", "properties": {}, "additionalProperties": False},
+                handler=self._validate_neocampus_topology,
+            ),
+            "export_neocampus_status_report": ToolDefinition(
+                name="export_neocampus_status_report",
+                description="Write service_config_state.json, manual_remaining_steps.md, and automation_limitations.md for the current NeoCampus state.",
+                input_schema={"type": "object", "properties": {}, "additionalProperties": False},
+                handler=self._export_neocampus_status_report,
             ),
             "pt_add_device": ToolDefinition(
                 name="pt_add_device",
@@ -489,6 +601,201 @@ class PacketTracerTools:
     def _get_topology(self, _: dict[str, Any]) -> dict[str, Any]:
         result = self._queue_operation("get_topology", {})
         return ok("Topology retrieved from Packet Tracer", data=result, connected=True, bridge=self._bridge_metadata())
+
+    def _build_neocampus_university(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        package = build_neocampus_university_package()
+        if not bool(arguments.get("execute", False)):
+            return ok(
+                "NeoCampus University package generated",
+                data=package,
+                connected=self.bridge_state.status()["connected"],
+                bridge=self._bridge_metadata(),
+            )
+
+        if bool(arguments.get("clear_workspace_first", False)):
+            self._clear_workspace({})
+
+        execution_results = self._execute_neocampus_runtime_steps(package["runtime_operations"])
+
+        topology = self._queue_operation("get_topology", {})
+        return ok(
+            "NeoCampus University supported runtime steps executed",
+            data={
+                "package": package,
+                "executed_steps": execution_results,
+                "topology": topology,
+            },
+            connected=True,
+            bridge=self._bridge_metadata(),
+        )
+
+    def _execute_neocampus_runtime_steps(self, runtime_operations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        execution_results: list[dict[str, Any]] = []
+        for step in runtime_operations:
+            kind = step["kind"]
+            args = step["arguments"]
+            if kind == "add_device":
+                execution_results.append({"kind": kind, "device": args["device_name"], "result": self._add_device(args)})
+                continue
+            if kind == "connect_devices":
+                execution_results.append({
+                    "kind": kind,
+                    "left_device": args["left_device"],
+                    "right_device": args["right_device"],
+                    "result": self._connect_devices(args),
+                })
+                continue
+            if kind == "send_cli_commands":
+                execution_results.append({"kind": kind, "device": args["device"], "result": self._send_cli_commands(args)})
+                continue
+            if kind == "configure_pc_ip":
+                execution_results.append({"kind": kind, "device": args["device_name"], "result": self._configure_pc_ip(args)})
+                continue
+            raise ValidationError("unsupported_neocampus_step", f"Unsupported NeoCampus runtime step: {kind}")
+        return execution_results
+
+    def _neocampus_package(self) -> dict[str, Any]:
+        return build_neocampus_university_package()
+
+    def _neocampus_profile(self) -> dict[str, Any]:
+        return build_smart_university_profile()
+
+    def _queue_neocampus_runtime_operation(self, operation_type: str, timeout_seconds: float = 120.0) -> dict[str, Any]:
+        return self._queue_operation(operation_type, {"profile": self._neocampus_profile()}, timeout_seconds=timeout_seconds)
+
+    def _dedupe_strings(self, values: list[str]) -> list[str]:
+        seen: set[str] = set()
+        result: list[str] = []
+        for value in values:
+            if value not in seen:
+                seen.add(value)
+                result.append(value)
+        return result
+
+    def _build_neocampus_status_state(self, operation_results: dict[str, Any], validation: dict[str, Any]) -> dict[str, Any]:
+        manual_steps: list[str] = []
+        limitations: list[str] = []
+        automated: list[str] = []
+        attempted = sorted(operation_results.keys())
+
+        for name, payload in operation_results.items():
+            if isinstance(payload, dict):
+                if payload.get("success") is True:
+                    automated.append(name)
+                manual_steps.extend(str(item) for item in payload.get("manual_steps", []))
+                limitations.extend(str(item) for item in payload.get("limitations", []))
+
+        topology = self._queue_operation("get_topology", {})
+        state = {
+            "topology_name": "neocampus_university_infrastructure",
+            "automated_operations": sorted(automated),
+            "attempted_operations": attempted,
+            "manual_steps": self._dedupe_strings(manual_steps),
+            "limitations": self._dedupe_strings(limitations),
+            "operation_results": operation_results,
+            "validation": validation,
+            "topology_summary": {
+                "device_count": topology.get("device_count", 0),
+                "link_count": topology.get("link_count", 0),
+            },
+        }
+        state["artifact_paths"] = write_status_artifacts(state)
+        return state
+
+    def _configure_all_server_services(self, _: dict[str, Any]) -> dict[str, Any]:
+        result = self._queue_neocampus_runtime_operation("configure_server_services", timeout_seconds=180.0)
+        return ok("All NeoCampus server services processed", data=result, connected=True, bridge=self._bridge_metadata())
+
+    def _configure_dhcp_service(self, _: dict[str, Any]) -> dict[str, Any]:
+        result = self._queue_neocampus_runtime_operation("configure_dhcp_service", timeout_seconds=120.0)
+        return ok("DHCP service processed", data=result, connected=True, bridge=self._bridge_metadata())
+
+    def _configure_dns_service(self, _: dict[str, Any]) -> dict[str, Any]:
+        result = self._queue_neocampus_runtime_operation("configure_dns_service", timeout_seconds=120.0)
+        return ok("DNS service processed", data=result, connected=True, bridge=self._bridge_metadata())
+
+    def _configure_mail_service(self, _: dict[str, Any]) -> dict[str, Any]:
+        result = self._queue_neocampus_runtime_operation("configure_mail_service", timeout_seconds=120.0)
+        return ok("Mail service processed", data=result, connected=True, bridge=self._bridge_metadata())
+
+    def _configure_web_service(self, _: dict[str, Any]) -> dict[str, Any]:
+        result = self._queue_neocampus_runtime_operation("configure_web_service", timeout_seconds=120.0)
+        return ok("Web service processed", data=result, connected=True, bridge=self._bridge_metadata())
+
+    def _configure_ftp_service(self, _: dict[str, Any]) -> dict[str, Any]:
+        result = self._queue_neocampus_runtime_operation("configure_ftp_service", timeout_seconds=120.0)
+        return ok("FTP service processed", data=result, connected=True, bridge=self._bridge_metadata())
+
+    def _configure_iot_service(self, _: dict[str, Any]) -> dict[str, Any]:
+        result = self._queue_neocampus_runtime_operation("configure_iot_service", timeout_seconds=120.0)
+        return ok("IoT service processed", data=result, connected=True, bridge=self._bridge_metadata())
+
+    def _configure_wireless(self, _: dict[str, Any]) -> dict[str, Any]:
+        result = self._queue_neocampus_runtime_operation("configure_wireless", timeout_seconds=180.0)
+        return ok("Wireless automation processed", data=result, connected=True, bridge=self._bridge_metadata())
+
+    def _create_iot_devices(self, _: dict[str, Any]) -> dict[str, Any]:
+        result = self._queue_neocampus_runtime_operation("create_iot_devices", timeout_seconds=180.0)
+        return ok("IoT device placement processed", data=result, connected=True, bridge=self._bridge_metadata())
+
+    def _register_iot_devices(self, _: dict[str, Any]) -> dict[str, Any]:
+        result = self._queue_neocampus_runtime_operation("register_iot_devices", timeout_seconds=180.0)
+        return ok("IoT device registration processed", data=result, connected=True, bridge=self._bridge_metadata())
+
+    def _create_canvas_rectangles(self, _: dict[str, Any]) -> dict[str, Any]:
+        result = self._queue_neocampus_runtime_operation("create_canvas_rectangles", timeout_seconds=120.0)
+        return ok("Canvas rectangle automation processed", data=result, connected=True, bridge=self._bridge_metadata())
+
+    def _create_canvas_notes(self, _: dict[str, Any]) -> dict[str, Any]:
+        result = self._queue_neocampus_runtime_operation("create_canvas_notes", timeout_seconds=120.0)
+        return ok("Canvas note automation processed", data=result, connected=True, bridge=self._bridge_metadata())
+
+    def _validate_neocampus_topology(self, _: dict[str, Any]) -> dict[str, Any]:
+        result = self._queue_neocampus_runtime_operation("validate_neocampus_topology", timeout_seconds=180.0)
+        return ok("NeoCampus topology validation completed", data=result, connected=True, bridge=self._bridge_metadata())
+
+    def _export_neocampus_status_report(self, _: dict[str, Any]) -> dict[str, Any]:
+        validation = self._validate_neocampus_topology({})["data"]
+        state = self._build_neocampus_status_state({"validation_only": {"success": bool(validation.get("complete", False))}}, validation)
+        return ok("NeoCampus status report exported", data=state, connected=True, bridge=self._bridge_metadata())
+
+    def _create_neocampus_full_topology(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        package = self._neocampus_package()
+        if bool(arguments.get("clear_workspace_first", False)):
+            self._clear_workspace({})
+
+        base_runtime = self._execute_neocampus_runtime_steps(package["runtime_operations"])
+        service_bundle = self._configure_all_server_services({})["data"]
+        wireless = self._configure_wireless({})["data"]
+        iot_devices = self._create_iot_devices({})["data"]
+        iot_registration = self._register_iot_devices({})["data"]
+        canvas_rectangles = self._create_canvas_rectangles({})["data"]
+        canvas_notes = self._create_canvas_notes({})["data"]
+        validation = self._validate_neocampus_topology({})["data"]
+
+        operation_results = {
+            "base_runtime": {"success": True, "executed_steps": base_runtime},
+            "server_services": service_bundle,
+            "wireless": wireless,
+            "iot_devices": iot_devices,
+            "iot_registration": iot_registration,
+            "canvas_rectangles": canvas_rectangles,
+            "canvas_notes": canvas_notes,
+        }
+        state = self._build_neocampus_status_state(operation_results, validation)
+        topology = self._queue_operation("get_topology", {})
+        return ok(
+            "NeoCampus full topology build completed",
+            data={
+                "package_name": package["name"],
+                "operation_results": operation_results,
+                "validation": validation,
+                "artifacts": state["artifact_paths"],
+                "topology": topology,
+            },
+            connected=True,
+            bridge=self._bridge_metadata(),
+        )
 
     def _clear_workspace(self, _: dict[str, Any]) -> dict[str, Any]:
         result = self._queue_operation("clear_workspace", {}, timeout_seconds=120.0)

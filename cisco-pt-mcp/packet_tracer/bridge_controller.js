@@ -1,7 +1,7 @@
 var bridgeMenuUuid = "";
 var bridgeWebView = null;
 var bridgeWebViewId = "";
-var BRIDGE_UI_VERSION = "2026-04-26-v3";
+var BRIDGE_UI_VERSION = "2026-05-06-v4";
 var pendingPingOperations = {};
 var pendingTerminalPings = {};
 var pendingSimplePings = {};
@@ -66,7 +66,12 @@ var DEVICE_TYPES = {
     "ISR4321": 0, "ISR4331": 0,
     "2950-24": 1, "2950T-24": 1, "2960-24TT": 1, "Switch-PT": 1, "Switch-PT-Empty": 1,
     "3560-24PS": 16, "3650-24PS": 16, "IE-2000": 16,
-    "PC-PT": 8, "Laptop-PT": 18, "Server-PT": 9
+    "PC-PT": 8, "Laptop-PT": 18, "Server-PT": 9,
+    "Access Point-PT": 7, "PT-AP": 7, "AccessPoint-PT": 7, "CiscoAccessPoint-PT": 33,
+    "Tablet": 19, "Tablet-PT": 19, "TabletPC": 19, "Tablet PC": 19,
+    "PDA": 20, "Smartphone": 20, "Wireless End Device": 21,
+    "Smart Door": 28, "Smart Light": 28, "Smoke Detector": 28, "Temperature Sensor": 28,
+    "Camera": 28, "Motion Sensor": 28, "Sprinkler": 28, "Smart Fan": 28
 };
 
 var LINK_TYPES = {
@@ -201,6 +206,16 @@ function invokeIpcOperation(webViewId, callbackFunc, operationId, operationType,
 
         if (operationType === "validate") {
             replyOk(webView, callbackFunc, operationId, validateTopology());
+            return;
+        }
+
+        var advancedDirect = executeAdvancedOperation(operationType, payload || {});
+        if (advancedDirect.handled) {
+            if (advancedDirect.ok) {
+                replyOk(webView, callbackFunc, operationId, advancedDirect.result);
+            } else {
+                replyError(webView, callbackFunc, operationId, advancedDirect.error);
+            }
             return;
         }
 
@@ -552,6 +567,12 @@ function invokeIpcOperationNoCallback(webViewId, operationId, operationType, pay
 
         if (operationType === "validate") {
             dispatchResultToWebView(webView, operationId, true, validateTopology(), "");
+            return;
+        }
+
+        var advancedResult = executeAdvancedOperation(operationType, parsedPayload || {});
+        if (advancedResult.handled) {
+            dispatchResultToWebView(webView, operationId, advancedResult.ok, advancedResult.result || {}, advancedResult.error || "");
             return;
         }
 
@@ -1149,6 +1170,1334 @@ function buildLinkRecord(leftDevice, leftPortName, rightDevice, rightPortName, c
         right_port: rightPort,
         connection_type: connectionType
     };
+}
+
+function executeAdvancedOperation(operationType, payload) {
+    try {
+        if (operationType === "discover_runtime_capabilities") {
+            return handledSuccess(discoverRuntimeCapabilities(payload || {}));
+        }
+        if (operationType === "configure_server_services") {
+            return handledSuccess(configureAllServerServices(resolveNeoCampusProfile(payload), payload.services || []));
+        }
+        if (operationType === "configure_dhcp_service") {
+            return handledSuccess(configureDhcpService(resolveNeoCampusProfile(payload)));
+        }
+        if (operationType === "configure_dns_service") {
+            return handledSuccess(configureDnsService(resolveNeoCampusProfile(payload)));
+        }
+        if (operationType === "configure_mail_service") {
+            return handledSuccess(configureMailService(resolveNeoCampusProfile(payload)));
+        }
+        if (operationType === "configure_web_service") {
+            return handledSuccess(configureWebService(resolveNeoCampusProfile(payload)));
+        }
+        if (operationType === "configure_ftp_service") {
+            return handledSuccess(configureFtpService(resolveNeoCampusProfile(payload)));
+        }
+        if (operationType === "configure_iot_service") {
+            return handledSuccess(configureIotService(resolveNeoCampusProfile(payload)));
+        }
+        if (operationType === "configure_wireless") {
+            return handledSuccess(configureWireless(resolveNeoCampusProfile(payload)));
+        }
+        if (operationType === "create_iot_devices") {
+            return handledSuccess(createIoTDevices(resolveNeoCampusProfile(payload)));
+        }
+        if (operationType === "register_iot_devices") {
+            return handledSuccess(registerIoTDevices(resolveNeoCampusProfile(payload)));
+        }
+        if (operationType === "create_canvas_rectangles") {
+            return handledSuccess(createCanvasRectangles(resolveNeoCampusProfile(payload)));
+        }
+        if (operationType === "create_canvas_notes") {
+            return handledSuccess(createCanvasNotes(resolveNeoCampusProfile(payload)));
+        }
+        if (operationType === "validate_neocampus_topology") {
+            return handledSuccess(validateNeoCampusTopology(resolveNeoCampusProfile(payload)));
+        }
+        return { handled: false };
+    } catch (error) {
+        return handledError(String(error));
+    }
+}
+
+function handledSuccess(result) {
+    return {
+        handled: true,
+        ok: true,
+        result: result || {}
+    };
+}
+
+function handledError(message) {
+    return {
+        handled: true,
+        ok: false,
+        result: {},
+        error: message
+    };
+}
+
+function resolveNeoCampusProfile(payload) {
+    if (payload && payload.profile) {
+        return payload.profile;
+    }
+    return {
+        name: "neocampus_university_infrastructure",
+        domain: "neocampus.edu",
+        servers: {},
+        wireless: { access_points: [], clients: [] },
+        iot_devices: [],
+        canvas: { areas: [] },
+        vlans: []
+    };
+}
+
+function discoverRuntimeCapabilities(payload) {
+    var report = {
+        workspace: describeObjectMethods(ipc.appWindow().getActiveWorkspace().getLogicalWorkspace()),
+        bridge_version: BRIDGE_UI_VERSION,
+        device: null
+    };
+    if (payload.device_name) {
+        var device = ipc.network().getDevice(payload.device_name);
+        if (device) {
+            report.device = {
+                name: String(device.getName()),
+                model: String(device.getModel()),
+                type: device.getType(),
+                methods: describeObjectMethods(device),
+                processes: inspectKnownProcesses(device)
+            };
+        }
+    }
+    return report;
+}
+
+function describeObjectMethods(target) {
+    var methods = [];
+    var key = "";
+    if (!target) {
+        return methods;
+    }
+    for (key in target) {
+        try {
+            if (typeof target[key] === "function") {
+                methods.push(key);
+            }
+        } catch (error) {
+        }
+    }
+    methods.sort();
+    return methods;
+}
+
+function inspectKnownProcesses(device) {
+    var processNames = [
+        "DhcpServer",
+        "DnsServer",
+        "EmailServer",
+        "SmtpServer",
+        "Pop3Server",
+        "HttpServer",
+        "HttpsServer",
+        "FtpServer",
+        "IoeServer",
+        "IoeUserManager",
+        "WirelessServer",
+        "WirelessClient",
+        "EmailClient",
+        "HttpClient",
+        "FtpClient",
+        "IoeClient"
+    ];
+    var report = [];
+    var i = 0;
+    for (i = 0; i < processNames.length; i++) {
+        var process = getProcessForDevice(device, [processNames[i]]);
+        report.push({
+            name: processNames[i],
+            available: !!process,
+            methods: process ? describeObjectMethods(process) : []
+        });
+    }
+    return report;
+}
+
+function configureAllServerServices(profile, requestedServices) {
+    var filter = {};
+    var i = 0;
+    var includeAll = !requestedServices || requestedServices.length === 0;
+    var results = {};
+    var manualSteps = [];
+    var limitations = [];
+    var success = true;
+
+    for (i = 0; requestedServices && i < requestedServices.length; i++) {
+        filter[String(requestedServices[i]).toLowerCase()] = true;
+    }
+
+    if (includeAll || filter.dhcp) {
+        results.dhcp = configureDhcpService(profile);
+    }
+    if (includeAll || filter.dns) {
+        results.dns = configureDnsService(profile);
+    }
+    if (includeAll || filter.mail) {
+        results.mail = configureMailService(profile);
+    }
+    if (includeAll || filter.web) {
+        results.web = configureWebService(profile);
+    }
+    if (includeAll || filter.ftp) {
+        results.ftp = configureFtpService(profile);
+    }
+    if (includeAll || filter.iot) {
+        results.iot = configureIotService(profile);
+    }
+
+    for (var name in results) {
+        if (!results.hasOwnProperty(name)) {
+            continue;
+        }
+        if (results[name].success !== true) {
+            success = false;
+        }
+        manualSteps = manualSteps.concat(results[name].manual_steps || []);
+        limitations = limitations.concat(results[name].limitations || []);
+    }
+
+    return {
+        success: success,
+        services: results,
+        manual_steps: dedupeStrings(manualSteps),
+        limitations: dedupeStrings(limitations)
+    };
+}
+
+function configureDhcpService(profile) {
+    var spec = profile.servers.dhcp;
+    var result = {
+        service: "dhcp",
+        device_name: spec.device_name,
+        success: false,
+        enabled: false,
+        pools: [],
+        manual_steps: [
+            "Open DHCP-SRV > Services > DHCP and confirm the required pools if automation could not complete."
+        ],
+        limitations: []
+    };
+    var device = requireDevice(spec.device_name);
+    var dhcp = requireProcess(device, ["DhcpServer"]);
+
+    dhcp.setEnable(true);
+    result.enabled = safeBoolCall(dhcp, "isEnable");
+
+    for (var i = 0; i < spec.pools.length; i++) {
+        var poolSpec = spec.pools[i];
+        ensureDhcpPool(dhcp, poolSpec);
+        result.pools.push(readDhcpPoolState(dhcp, poolSpec));
+    }
+
+    result.success = result.enabled && everyItem(result.pools, "valid");
+    return result;
+}
+
+function ensureDhcpPool(dhcp, poolSpec) {
+    var pool = safeCall(dhcp, "getPool", [poolSpec.name]);
+    if (!pool) {
+        if (dhcp.addNewPool) {
+            dhcp.addNewPool(
+                poolSpec.name,
+                poolSpec.gateway,
+                poolSpec.dns_server,
+                poolSpec.start_ip,
+                poolSpec.subnet_mask,
+                intOrDefault(poolSpec.max_users, 141),
+                "",
+                ""
+            );
+        } else if (dhcp.addPool) {
+            dhcp.addPool(poolSpec.name);
+        }
+        pool = safeCall(dhcp, "getPool", [poolSpec.name]);
+    }
+    if (!pool) {
+        throw "Failed to access DHCP pool " + poolSpec.name;
+    }
+    if (pool.setNetworkMask) {
+        pool.setNetworkMask(poolSpec.network, poolSpec.subnet_mask);
+    } else if (pool.setNetworkAddress) {
+        pool.setNetworkAddress(poolSpec.network);
+    }
+    safeCall(pool, "setDefaultRouter", [poolSpec.gateway]);
+    safeCall(pool, "setDnsServerIp", [poolSpec.dns_server]);
+    safeCall(pool, "setStartIp", [poolSpec.start_ip]);
+    safeCall(pool, "setEndIp", [poolSpec.end_ip]);
+    safeCall(pool, "setMaxUsers", [intOrDefault(poolSpec.max_users, 141)]);
+}
+
+function readDhcpPoolState(dhcp, poolSpec) {
+    var pool = safeCall(dhcp, "getPool", [poolSpec.name]);
+    if (!pool) {
+        return {
+            name: poolSpec.name,
+            exists: false,
+            valid: false
+        };
+    }
+    return {
+        name: poolSpec.name,
+        exists: true,
+        gateway: safeStringCall(pool, "getDefaultRouter"),
+        dns_server: safeStringCall(pool, "getDnsServerIp"),
+        start_ip: safeStringCall(pool, "getStartIp"),
+        end_ip: safeStringCall(pool, "getEndIp"),
+        subnet_mask: safeStringCall(pool, "getSubnetMask"),
+        max_users: safeNumberCall(pool, "getMaxUsers"),
+        valid: (
+            safeStringCall(pool, "getDefaultRouter") === poolSpec.gateway &&
+            safeStringCall(pool, "getDnsServerIp") === poolSpec.dns_server &&
+            safeStringCall(pool, "getStartIp") === poolSpec.start_ip &&
+            safeStringCall(pool, "getEndIp") === poolSpec.end_ip
+        )
+    };
+}
+
+function configureDnsService(profile) {
+    var spec = profile.servers.dns;
+    var result = {
+        service: "dns",
+        device_name: spec.device_name,
+        success: false,
+        enabled: false,
+        records: [],
+        manual_steps: [
+            "Open DNS-SRV > Services > DNS and confirm the listed host records if automation could not complete."
+        ],
+        limitations: []
+    };
+    var device = requireDevice(spec.device_name);
+    var dns = requireProcess(device, ["DnsServer"]);
+
+    dns.setEnable(true);
+    result.enabled = safeBoolCall(dns, "isEnabled");
+
+    for (var i = 0; i < spec.records.length; i++) {
+        var record = spec.records[i];
+        safeCall(dns, "addIpAddress", [record[0], record[1]]);
+        result.records.push({
+            hostname: record[0],
+            ip: record[1],
+            resolved_ip: safeStringCall(dns, "getIpAddOfDomain", [record[0]]),
+            valid: safeStringCall(dns, "getIpAddOfDomain", [record[0]]) === record[1]
+        });
+    }
+
+    result.success = result.enabled && everyItem(result.records, "valid");
+    return result;
+}
+
+function configureMailService(profile) {
+    var spec = profile.servers.mail;
+    var result = {
+        service: "mail",
+        device_name: spec.device_name,
+        success: false,
+        smtp_enabled: false,
+        pop3_enabled: false,
+        domain: "",
+        users: [],
+        client_profile: null,
+        manual_steps: [
+            "Open MAIL-SRV > Services > EMAIL and confirm SMTP, POP3, domain, and account values if automation could not complete."
+        ],
+        limitations: []
+    };
+    var device = requireDevice(spec.device_name);
+    var smtp = requireProcess(device, ["SmtpServer"]);
+    var pop3 = requireProcess(device, ["Pop3Server"]);
+    var emailServer = requireProcess(device, ["EmailServer"]);
+
+    smtp.setEnable(true);
+    pop3.setEnable(true);
+    smtp.setServerDomainName(spec.domain);
+
+    result.smtp_enabled = safeBoolCall(smtp, "isEnabled");
+    result.pop3_enabled = safeBoolCall(pop3, "isEnabled");
+    result.domain = safeStringCall(smtp, "getServerDomainName");
+
+    for (var i = 0; i < spec.users.length; i++) {
+        var userEntry = spec.users[i];
+        if (!safeCall(emailServer, "addUser", [userEntry[0], userEntry[1]])) {
+            safeCall(emailServer, "changePassword", [userEntry[0], userEntry[1]]);
+        }
+    }
+
+    var accounts = safeCall(emailServer, "getAllEmailAcctAsStrings", []) || [];
+    for (var j = 0; j < spec.users.length; j++) {
+        var expected = spec.users[j][0] + ":" + spec.users[j][1];
+        result.users.push({
+            username: spec.users[j][0],
+            exists: vectorContains(accounts, expected)
+        });
+    }
+
+    result.client_profile = configureEmailClientProfile(spec.sample_client);
+    if (!result.client_profile.success) {
+        result.limitations.push("Packet Tracer EmailClient automation could not be verified on " + spec.sample_client.device_name + ".");
+    }
+
+    result.success = (
+        result.smtp_enabled &&
+        result.pop3_enabled &&
+        result.domain === spec.domain &&
+        everyItem(result.users, "exists") &&
+        result.client_profile.success
+    );
+    return result;
+}
+
+function configureEmailClientProfile(spec) {
+    var result = {
+        device_name: spec.device_name,
+        success: false,
+        details: {},
+        manual_steps: [
+            "Open " + spec.device_name + " > Desktop > Email and set the NeoCampus mail profile if automation could not complete."
+        ]
+    };
+    var device = ipc.network().getDevice(spec.device_name);
+    if (!device) {
+        return result;
+    }
+    var emailClient = getProcessForDevice(device, ["EmailClient"]);
+    if (!emailClient || !emailClient.getEmailUser) {
+        return result;
+    }
+    var emailUser = emailClient.getEmailUser();
+    emailUser.setUser(spec.user);
+    emailUser.setPassword(spec.password);
+    if (emailUser.setName) {
+        emailUser.setName(spec.user);
+    }
+    emailUser.setMailId(spec.mail_id);
+    emailUser.setSmtpServer(spec.smtp_server);
+    emailUser.setPop3Server(spec.pop3_server);
+    result.details = {
+        user: safeStringCall(emailUser, "getUser"),
+        mail_id: safeStringCall(emailUser, "getMailId"),
+        smtp_server: safeStringCall(emailUser, "getSmtpServer"),
+        pop3_server: safeStringCall(emailUser, "getPop3Server")
+    };
+    result.success = (
+        result.details.user === spec.user &&
+        result.details.mail_id === spec.mail_id &&
+        result.details.smtp_server === spec.smtp_server &&
+        result.details.pop3_server === spec.pop3_server
+    );
+    return result;
+}
+
+function configureWebService(profile) {
+    var spec = profile.servers.web;
+    var expectedText = spec.expected_text || "NeoCampus University";
+    var result = {
+        service: "web",
+        device_name: spec.device_name,
+        success: false,
+        http_enabled: false,
+        https_enabled: false,
+        page_matches: false,
+        manual_steps: [
+            "Open WEB-SRV > Services > HTTP and confirm HTTP/HTTPS plus page contents if automation could not complete."
+        ],
+        limitations: []
+    };
+    var device = requireDevice(spec.device_name);
+    var httpServer = requireProcess(device, ["HttpServer"]);
+    var httpsServer = getProcessForDevice(device, ["HttpsServer"]);
+
+    httpServer.setEnable(true);
+    httpServer.setPageContents(spec.http_page_path, spec.http_content);
+    httpServer.setPageContents("/", spec.http_content);
+    result.http_enabled = safeBoolCall(httpServer, "isEnabled");
+    result.page_matches = safeStringCall(httpServer, "getPage", [spec.http_page_path]).indexOf(expectedText) >= 0;
+
+    if (httpsServer && httpsServer.setHttpsEnable) {
+        httpsServer.setHttpsEnable(true);
+        result.https_enabled = safeBoolCall(httpsServer, "isHttpsEnabled");
+    } else {
+        result.limitations.push("HttpsServer process is unavailable on " + spec.device_name + ".");
+    }
+
+    result.success = result.http_enabled && result.page_matches;
+    return result;
+}
+
+function configureFtpService(profile) {
+    var spec = profile.servers.ftp;
+    var result = {
+        service: "ftp",
+        device_name: spec.device_name,
+        success: false,
+        enabled: false,
+        users: [],
+        manual_steps: [
+            "Open FTP-SRV > Services > FTP and confirm the listed user accounts if automation could not complete."
+        ],
+        limitations: []
+    };
+    var device = requireDevice(spec.device_name);
+    var ftp = requireProcess(device, ["FtpServer"]);
+    var manager = null;
+
+    ftp.setEnabled(true);
+    result.enabled = safeBoolCall(ftp, "isEnabled");
+    manager = ftp.getFtpUserAccountManager();
+
+    for (var i = 0; i < spec.users.length; i++) {
+        var user = spec.users[i];
+        if (manager.isExistingUser && manager.isExistingUser(user[0])) {
+            safeCall(manager, "removeFtpUser", [user[0]]);
+        }
+        manager.addFtpUser(user[0], user[1], user[2]);
+    }
+
+    for (var j = 0; j < spec.users.length; j++) {
+        result.users.push(readFtpUserState(manager, spec.users[j][0], spec.users[j][2]));
+    }
+
+    result.success = result.enabled && everyItem(result.users, "valid");
+    return result;
+}
+
+function readFtpUserState(manager, username, expectedPerms) {
+    var count = safeNumberCall(manager, "getUsersCount");
+    var i = 0;
+    for (i = 0; i < count; i++) {
+        if (safeStringCall(manager, "getUsernameAt", [i]) === username) {
+            var perms = safeStringCall(manager, "getPermissionAt", [i]);
+            return {
+                username: username,
+                exists: true,
+                permissions: perms,
+                valid: perms === expectedPerms
+            };
+        }
+    }
+    return {
+        username: username,
+        exists: false,
+        permissions: "",
+        valid: false
+    };
+}
+
+function configureIotService(profile) {
+    var spec = profile.servers.iot;
+    var result = {
+        service: "iot",
+        device_name: spec.device_name,
+        success: false,
+        account_validated: false,
+        manager_methods: [],
+        manual_steps: [
+            "Open IOT-SRV > Services > IoT and confirm account and registration values if automation could not complete."
+        ],
+        limitations: []
+    };
+    var device = requireDevice(spec.device_name);
+    var manager = getProcessForDevice(device, ["IoeUserManager"]);
+    var serverProcess = getProcessForDevice(device, ["IoeServer"]);
+
+    if (serverProcess && serverProcess.setEnable) {
+        serverProcess.setEnable(true);
+    } else {
+        result.limitations.push("IoeServer process does not expose enable/disable methods in the current API.");
+    }
+
+    if (manager) {
+        result.manager_methods = describeObjectMethods(manager);
+        attemptIoTUserCreation(manager, spec.account);
+    } else {
+        result.limitations.push("IoeUserManager process is unavailable on IOT-SRV.");
+    }
+
+    if (device.validateIoeUser) {
+        result.account_validated = device.validateIoeUser(spec.account.username, spec.account.password) === true;
+    }
+
+    if (!result.account_validated) {
+        result.limitations.push("IoT account creation could not be verified through validateIoeUser().");
+    }
+
+    result.success = result.account_validated;
+    return result;
+}
+
+function attemptIoTUserCreation(manager, account) {
+    var candidates = [
+        { name: "addUser", args: [account.username, account.password] },
+        { name: "createUser", args: [account.username, account.password] },
+        { name: "addAccount", args: [account.username, account.password] },
+        { name: "setUser", args: [account.username, account.password] },
+        { name: "updateAllAccounts", args: [account.username + ":" + account.password + ";"] }
+    ];
+    for (var i = 0; i < candidates.length; i++) {
+        if (manager[candidates[i].name]) {
+            safeCall(manager, candidates[i].name, candidates[i].args);
+        }
+    }
+}
+
+function configureWireless(profile) {
+    var spec = profile.wireless;
+    var result = {
+        success: false,
+        access_points: [],
+        clients: [],
+        manual_steps: [
+            "If AP or client placement fails, add them from the Packet Tracer wireless or end-device palette and re-run configuration."
+        ],
+        limitations: []
+    };
+
+    for (var i = 0; i < spec.access_points.length; i++) {
+        result.access_points.push(configureAccessPoint(spec.access_points[i]));
+    }
+    for (var j = 0; j < spec.clients.length; j++) {
+        result.clients.push(configureWirelessClient(spec.clients[j]));
+    }
+
+    if (!everyItem(result.access_points, "success")) {
+        result.limitations.push("One or more access points could not be placed or configured through the API.");
+    }
+    if (!everyItem(result.clients, "success")) {
+        result.limitations.push("One or more wireless clients could not be fully configured through the API.");
+    }
+
+    result.success = everyItem(result.access_points, "success") && everyItem(result.clients, "success");
+    return result;
+}
+
+function configureAccessPoint(spec) {
+    var result = {
+        name: spec.name,
+        success: false,
+        created: false,
+        connected: false,
+        ssid: "",
+        auth_type: null,
+        encrypt_type: null,
+        access_point_port: "",
+        manual_steps: [
+            "Place " + spec.name + ", connect it to " + spec.switch_name + " " + spec.switch_port + ", and set SSID/security values if automation could not complete."
+        ]
+    };
+    var ensured = ensureDeviceFromCandidates(spec);
+    var device = ensured.device;
+    result.created = ensured.created;
+    if (!device) {
+        return result;
+    }
+
+    result.access_point_port = choosePrimaryWiredPort(device);
+    if (result.access_point_port) {
+        result.connected = ensureLink(spec.name, result.access_point_port, spec.switch_name, spec.switch_port, "copper_straight_through");
+    }
+
+    var process = getProcessForDevice(device, ["WirelessServer"]);
+    if (!process) {
+        return result;
+    }
+
+    safeCall(process, "setNetworkType", [3]);
+    safeCall(process, "setSsid", [spec.ssid]);
+    safeCall(process, "setAuthenType", [4]);
+    safeCall(process, "setEncryptType", [4]);
+    safeCall(process, "setSsidBrdCastEnabled", [true]);
+    safeCall(process, "resetAllAssociations", []);
+    var wpa = safeCall(process, "getWpaProcess", []);
+    if (wpa) {
+        safeCall(wpa, "setKey", [spec.password]);
+        safeCall(wpa, "setPasswd", [spec.password]);
+    }
+
+    result.ssid = safeStringCall(process, "getSsid");
+    result.auth_type = safeNumberCall(process, "getAuthenType");
+    result.encrypt_type = safeNumberCall(process, "getEncryptType");
+    result.success = (
+        result.connected === true &&
+        result.ssid === spec.ssid &&
+        result.auth_type === 4 &&
+        result.encrypt_type === 4
+    );
+    return result;
+}
+
+function configureWirelessClient(spec) {
+    var password = spec.password || (spec.preferred_ssid === "NeoCampus-Guest" ? "GuestWiFi123" : "StudentWiFi123");
+    var result = {
+        name: spec.name,
+        success: false,
+        created: false,
+        ssid: "",
+        associated_ap_mac: "",
+        manual_steps: [
+            "Place " + spec.name + " and join SSID " + spec.preferred_ssid + " manually if automation could not complete."
+        ]
+    };
+    var ensured = ensureDeviceFromCandidates(spec);
+    var device = ensured.device;
+    result.created = ensured.created;
+    if (!device) {
+        return result;
+    }
+
+    var process = getProcessForDevice(device, ["WirelessClient"]);
+    if (!process) {
+        return result;
+    }
+
+    if (process.setCurrentProfileStringIPs) {
+        process.setCurrentProfileStringIPs(spec.name + "-PROFILE", spec.preferred_ssid, 3, "", 4, 4, "", "", password, true, false, "", "", "", "");
+    }
+    safeCall(process, "setNetworkType", [3]);
+    safeCall(process, "setSsid", [spec.preferred_ssid]);
+    safeCall(process, "setAuthenType", [4]);
+    safeCall(process, "setEncryptType", [4]);
+    var wpa = safeCall(process, "getWpaProcess", []);
+    if (wpa) {
+        safeCall(wpa, "setKey", [password]);
+        safeCall(wpa, "setPasswd", [password]);
+    }
+    safeCall(process, "resetAllAssociations", []);
+
+    result.ssid = safeStringCall(process, "getSsid");
+    result.associated_ap_mac = safeStringCall(process, "getCurrentApMac");
+    result.success = result.ssid === spec.preferred_ssid;
+    return result;
+}
+
+function createIoTDevices(profile) {
+    var result = {
+        success: false,
+        devices: [],
+        manual_steps: [
+            "If IoT device placement fails, place the required devices from the Packet Tracer IoT palette and re-run registration."
+        ],
+        limitations: []
+    };
+    for (var i = 0; i < profile.iot_devices.length; i++) {
+        result.devices.push(ensureIoTDevice(profile.iot_devices[i]));
+    }
+    result.success = everyItem(result.devices, "exists");
+    if (!result.success) {
+        result.limitations.push("One or more IoT models were not addable through workspace.addDevice with the available model candidates.");
+    }
+    return result;
+}
+
+function ensureIoTDevice(spec) {
+    var ensured = ensureDeviceFromCandidates(spec);
+    return {
+        name: spec.name,
+        exists: !!ensured.device,
+        created: ensured.created,
+        model: ensured.device ? String(ensured.device.getModel()) : ""
+    };
+}
+
+function registerIoTDevices(profile) {
+    var result = {
+        success: false,
+        registrations: [],
+        manual_steps: [
+            "Open each IoT device, point it to " + profile.servers.iot.registration_server + " or " + profile.servers.iot.registration_ip + ", and register with " + profile.servers.iot.account.username + " / " + profile.servers.iot.account.password + " if automation could not complete."
+        ],
+        limitations: []
+    };
+    var serverUrlHost = profile.servers.iot.registration_server;
+    var serverUrlIp = profile.servers.iot.registration_ip;
+    for (var i = 0; i < profile.iot_devices.length; i++) {
+        var device = ipc.network().getDevice(profile.iot_devices[i].name);
+        var registration = {
+            name: profile.iot_devices[i].name,
+            setup_remote_api: false,
+            methods: []
+        };
+        if (device) {
+            var client = getProcessForDevice(device, ["IoeClient"]);
+            if (client) {
+                registration.methods = describeObjectMethods(client);
+                if (client.setupRemoteApi) {
+                    registration.setup_remote_api = (client.setupRemoteApi("http://" + serverUrlHost) === true);
+                    if (registration.setup_remote_api !== true) {
+                        registration.setup_remote_api = (client.setupRemoteApi("http://" + serverUrlIp) === true);
+                    }
+                }
+            }
+        }
+        if (registration.setup_remote_api !== true) {
+            result.limitations.push("IoT registration could not be verified for " + profile.iot_devices[i].name + ".");
+        }
+        result.registrations.push(registration);
+    }
+    result.success = everyItem(result.registrations, "setup_remote_api");
+    return result;
+}
+
+function createCanvasRectangles(profile) {
+    var workspace = ipc.appWindow().getActiveWorkspace().getLogicalWorkspace();
+    var result = {
+        success: false,
+        rectangle_api_available: !!workspace.drawRect,
+        used_outline_fallback: false,
+        shapes: [],
+        manual_steps: [
+            "If native filled rectangles are still required, place them manually from the drawing tools because the scripting API does not expose drawRect in the documented runtime."
+        ],
+        limitations: []
+    };
+    for (var i = 0; i < profile.canvas.areas.length; i++) {
+        result.shapes.push(createCanvasAreaShape(workspace, profile.canvas.areas[i], result));
+    }
+    result.success = result.shapes.length === profile.canvas.areas.length;
+    if (!result.rectangle_api_available) {
+        result.limitations.push("LogicalWorkspace exposes note and line drawing in the documented API, but not a native rectangle creation method.");
+    }
+    return result;
+}
+
+function createCanvasAreaShape(workspace, area, aggregateResult) {
+    if (workspace.drawRect) {
+        return {
+            area_name: area.name,
+            shape_mode: "rectangle",
+            id: workspace.drawRect(area.start_x, area.start_y, area.end_x, area.end_y, area.layer, area.color[0], area.color[1], area.color[2], area.name)
+        };
+    }
+    aggregateResult.used_outline_fallback = true;
+    return {
+        area_name: area.name,
+        shape_mode: "outline",
+        ids: drawRectangleOutline(workspace, area)
+    };
+}
+
+function drawRectangleOutline(workspace, area) {
+    var ids = [];
+    ids.push(workspace.drawLine(area.start_x, area.start_y, area.end_x, area.start_y, area.layer, 2, area.color[0], area.color[1], area.color[2]));
+    ids.push(workspace.drawLine(area.end_x, area.start_y, area.end_x, area.end_y, area.layer, 2, area.color[0], area.color[1], area.color[2]));
+    ids.push(workspace.drawLine(area.end_x, area.end_y, area.start_x, area.end_y, area.layer, 2, area.color[0], area.color[1], area.color[2]));
+    ids.push(workspace.drawLine(area.start_x, area.end_y, area.start_x, area.start_y, area.layer, 2, area.color[0], area.color[1], area.color[2]));
+    return ids;
+}
+
+function createCanvasNotes(profile) {
+    var workspace = ipc.appWindow().getActiveWorkspace().getLogicalWorkspace();
+    var notes = buildAreaNotesFromProfile(profile);
+    var result = {
+        success: false,
+        notes: [],
+        manual_steps: []
+    };
+    for (var i = 0; i < notes.length; i++) {
+        var noteId = workspace.addNote(notes[i].x, notes[i].y, notes[i].layer, notes[i].text);
+        result.notes.push({
+            area_name: notes[i].area_name,
+            id: noteId,
+            text: safeStringCall(workspace, "getCanvasNoteText", [noteId]),
+            valid: safeStringCall(workspace, "getCanvasNoteText", [noteId]) === notes[i].text
+        });
+    }
+    result.success = everyItem(result.notes, "valid");
+    return result;
+}
+
+function buildAreaNotesFromProfile(profile) {
+    var notes = [];
+    for (var i = 0; i < profile.canvas.areas.length; i++) {
+        var area = profile.canvas.areas[i];
+        var vlan = findProfileVlanForArea(profile, area.name);
+        notes.push({
+            area_name: area.name,
+            x: area.note_x,
+            y: area.note_y,
+            layer: area.layer + 0.1,
+            text: area.note_lines && area.note_lines.length ? area.note_lines.join("\n") : (vlan ? [
+                "AREA: " + (vlan.area_name || area.name),
+                "VLAN: " + vlan.vlan_id,
+                "Network: " + (vlan.network || vlan.cidr),
+                "Mask: " + vlan.subnet_mask,
+                "Gateway: " + vlan.gateway,
+                "DHCP Range: " + (vlan.dhcp_range || vlan.dhcp_pool || "Static only"),
+                "Reserved IPs: " + (vlan.reserved_ips || "None"),
+                "Static IPs: " + joinOrDefault(vlan.static_ips, "None"),
+                "Devices: " + joinOrDefault(vlan.devices, "None"),
+                "Purpose: " + (vlan.purpose || "Campus segment"),
+                "Restrictions: " + joinOrDefault(vlan.restrictions, "None")
+            ].join("\n") : buildGeneralAreaNote(area.name))
+        });
+    }
+    return notes;
+}
+
+function findProfileVlanForArea(profile, areaName) {
+    var match = String(areaName).match(/VLAN\s+(\d+)/i);
+    var vlanId = match ? parseInt(match[1], 10) : null;
+    for (var i = 0; i < profile.vlans.length; i++) {
+        if (vlanId !== null && profile.vlans[i].vlan_id === vlanId) {
+            return profile.vlans[i];
+        }
+        if (profile.vlans[i].area_name && String(areaName).indexOf(profile.vlans[i].area_name) >= 0) {
+            return profile.vlans[i];
+        }
+    }
+    return null;
+}
+
+function joinOrDefault(values, fallbackValue) {
+    if (!values || values.length === 0) {
+        return fallbackValue;
+    }
+    return values.join(", ");
+}
+
+function buildGeneralAreaNote(areaName) {
+    if (areaName === "Internet / ISP Area") {
+        return [
+            "Area: Internet / ISP Area",
+            "Purpose: External routing and Internet simulation",
+            "Restrictions: Internal VLANs reached only through EDGE-R"
+        ].join("\n");
+    }
+    if (areaName === "Edge Security Area") {
+        return [
+            "Area: Edge Security Area",
+            "Purpose: NAT boundary and upstream default routing",
+            "Restrictions: Security policy enforced at EDGE-R"
+        ].join("\n");
+    }
+    if (areaName === "Core Layer") {
+        return [
+            "Area: Core Layer",
+            "Purpose: Inter-VLAN routing and campus aggregation",
+            "Restrictions: Transit and infrastructure only"
+        ].join("\n");
+    }
+    return areaName;
+}
+
+function validateNeoCampusTopology(profile) {
+    var topology = collectTopology();
+    var validation = profile.validation || {};
+    var findings = [];
+    var serviceChecks = configureAllServerServices(profile, ["dhcp", "dns", "mail", "web", "ftp", "iot"]).services;
+    var wirelessChecks = inspectWirelessState(profile);
+    var iotChecks = inspectIoTState(profile);
+    var noteChecks = inspectCanvasNotes(profile);
+    var deviceChecks = inspectRequiredDevices(profile);
+    var dhcpLeaseTest = inspectDhcpLease(
+        validation.dhcp_test ? validation.dhcp_test.device_name : "STUD-PC1",
+        validation.dhcp_test ? validation.dhcp_test.expected_gateway : "10.10.30.1"
+    );
+    var webTest = inspectWebTest(
+        validation.web_test ? validation.web_test.device_name : "ADMIN-PC1",
+        validation.web_test ? validation.web_test.url : "http://www.neocampus.edu/index.html",
+        validation.web_test ? validation.web_test.expected_text : "NeoCampus University"
+    );
+    var aclNatCheck = inspectAclAndNatState(profile);
+
+    findings = findings.concat(deviceChecks.findings);
+    findings = findings.concat(flattenServiceFindings(serviceChecks));
+    findings = findings.concat(wirelessChecks.findings);
+    findings = findings.concat(iotChecks.findings);
+    findings = findings.concat(noteChecks.findings);
+    findings.push(dhcpLeaseTest);
+    findings.push(webTest.dns_finding);
+    findings.push(webTest.web_finding);
+    findings.push(aclNatCheck.nat_finding);
+    findings.push(aclNatCheck.acl_finding);
+    findings.push({
+        check: "email_test_passed",
+        status: serviceChecks.mail && serviceChecks.mail.client_profile && serviceChecks.mail.client_profile.success ? "success" : "warning",
+        message: serviceChecks.mail && serviceChecks.mail.client_profile && serviceChecks.mail.client_profile.success ? "Email client profile configured" : "Email send/receive automation was not fully testable through the current bridge."
+    });
+    findings.push({
+        check: "ftp_test_passed",
+        status: "warning",
+        message: "FTP service and accounts were validated, but end-to-end FTP client transfer was not executed through a documented PT client API path."
+    });
+
+    return {
+        profile_name: profile.name,
+        topology_summary: {
+            device_count: topology.device_count,
+            link_count: topology.link_count
+        },
+        findings: findings,
+        complete: everyFindingSuccessful(findings)
+    };
+}
+
+function inspectRequiredDevices(profile) {
+    var findings = [];
+    var required = (profile.validation && profile.validation.required_devices) || [
+        "DHCP-SRV", "DNS-SRV", "MAIL-SRV", "WEB-SRV", "FTP-SRV", "IOT-SRV",
+        "CORE-SW1", "EDGE-R", "ISP-R", "SRV-SW"
+    ];
+    for (var i = 0; i < required.length; i++) {
+        findings.push({
+            check: "device_exists",
+            subject: required[i],
+            status: ipc.network().getDevice(required[i]) ? "success" : "error",
+            message: ipc.network().getDevice(required[i]) ? "Device exists" : "Missing device"
+        });
+    }
+    return { findings: findings };
+}
+
+function flattenServiceFindings(serviceChecks) {
+    var findings = [];
+    if (serviceChecks.dhcp) {
+        findings.push({ check: "service_enabled", subject: "DHCP", status: serviceChecks.dhcp.enabled ? "success" : "error", message: serviceChecks.dhcp.enabled ? "DHCP enabled" : "DHCP disabled" });
+        findings.push({ check: "service_configured", subject: "DHCP", status: serviceChecks.dhcp.success ? "success" : "error", message: serviceChecks.dhcp.success ? "DHCP pools configured" : "DHCP pools missing or invalid" });
+    }
+    if (serviceChecks.dns) {
+        findings.push({ check: "service_enabled", subject: "DNS", status: serviceChecks.dns.enabled ? "success" : "error", message: serviceChecks.dns.enabled ? "DNS enabled" : "DNS disabled" });
+        findings.push({ check: "records_exist", subject: "DNS", status: serviceChecks.dns.success ? "success" : "error", message: serviceChecks.dns.success ? "DNS records exist" : "DNS records missing or invalid" });
+    }
+    if (serviceChecks.mail) {
+        findings.push({ check: "service_enabled", subject: "MAIL", status: serviceChecks.mail.smtp_enabled && serviceChecks.mail.pop3_enabled ? "success" : "error", message: serviceChecks.mail.smtp_enabled && serviceChecks.mail.pop3_enabled ? "SMTP and POP3 enabled" : "SMTP or POP3 disabled" });
+        findings.push({ check: "records_exist", subject: "MAIL", status: serviceChecks.mail.success ? "success" : "warning", message: serviceChecks.mail.success ? "Mail users and profile configured" : "Mail users or client profile incomplete" });
+    }
+    if (serviceChecks.web) {
+        findings.push({ check: "service_enabled", subject: "WEB", status: serviceChecks.web.http_enabled ? "success" : "error", message: serviceChecks.web.http_enabled ? "HTTP enabled" : "HTTP disabled" });
+        findings.push({ check: "service_configured", subject: "WEB", status: serviceChecks.web.page_matches ? "success" : "error", message: serviceChecks.web.page_matches ? "Web page content updated" : "Web page content mismatch" });
+    }
+    if (serviceChecks.ftp) {
+        findings.push({ check: "service_enabled", subject: "FTP", status: serviceChecks.ftp.enabled ? "success" : "error", message: serviceChecks.ftp.enabled ? "FTP enabled" : "FTP disabled" });
+        findings.push({ check: "records_exist", subject: "FTP", status: serviceChecks.ftp.success ? "success" : "error", message: serviceChecks.ftp.success ? "FTP users configured" : "FTP users missing or invalid" });
+    }
+    if (serviceChecks.iot) {
+        findings.push({ check: "service_configured", subject: "IOT", status: serviceChecks.iot.success ? "success" : "warning", message: serviceChecks.iot.success ? "IoT account validated" : "IoT account could not be fully validated through the API" });
+    }
+    return findings;
+}
+
+function inspectWirelessState(profile) {
+    var findings = [];
+    for (var i = 0; i < profile.wireless.access_points.length; i++) {
+        var ap = ipc.network().getDevice(profile.wireless.access_points[i].name);
+        var process = ap ? getProcessForDevice(ap, ["WirelessServer"]) : null;
+        findings.push({
+            check: "wireless_ssid_exists",
+            subject: profile.wireless.access_points[i].name,
+            status: process && safeStringCall(process, "getSsid") === profile.wireless.access_points[i].ssid ? "success" : "warning",
+            message: process && safeStringCall(process, "getSsid") === profile.wireless.access_points[i].ssid ? "Wireless SSID configured" : "Wireless SSID not verified"
+        });
+    }
+    return { findings: findings };
+}
+
+function inspectIoTState(profile) {
+    var findings = [];
+    for (var i = 0; i < profile.iot_devices.length; i++) {
+        findings.push({
+            check: "iot_device_exists",
+            subject: profile.iot_devices[i].name,
+            status: ipc.network().getDevice(profile.iot_devices[i].name) ? "success" : "warning",
+            message: ipc.network().getDevice(profile.iot_devices[i].name) ? "IoT device exists" : "IoT device not present"
+        });
+    }
+    return { findings: findings };
+}
+
+function inspectCanvasNotes(profile) {
+    var findings = [];
+    var notes = buildAreaNotesFromProfile(profile);
+    var workspace = ipc.appWindow().getActiveWorkspace().getLogicalWorkspace();
+    var noteIds = safeCall(workspace, "getCanvasNoteIds", []) || [];
+    for (var i = 0; i < notes.length; i++) {
+        var matched = false;
+        for (var j = 0; j < noteIds.length; j++) {
+            if (safeStringCall(workspace, "getCanvasNoteText", [noteIds[j]]) === notes[i].text) {
+                matched = true;
+                break;
+            }
+        }
+        findings.push({
+            check: "canvas_note_exists",
+            subject: notes[i].area_name,
+            status: matched ? "success" : "warning",
+            message: matched ? "Canvas note present" : "Canvas note missing"
+        });
+    }
+    return { findings: findings };
+}
+
+function inspectDhcpLease(deviceName, expectedGateway) {
+    var device = ipc.network().getDevice(deviceName);
+    var port = device ? device.getPort("FastEthernet0") : null;
+    var ipAddress = port ? safeStringCall(port, "getIpAddress") : "";
+    var gateway = port ? safeStringCall(port, "getDefaultGateway") : "";
+    var success = ipAddress !== "" && ipAddress !== "0.0.0.0" && gateway === expectedGateway;
+    return {
+        check: "dhcp_lease_test_passed",
+        subject: deviceName,
+        status: success ? "success" : "warning",
+        message: success ? "DHCP lease detected on " + deviceName : "DHCP lease not confirmed on " + deviceName,
+        ip_address: ipAddress,
+        default_gateway: gateway
+    };
+}
+
+function inspectWebTest(deviceName, url, expectedText) {
+    var device = ipc.network().getDevice(deviceName);
+    var httpClient = device ? getProcessForDevice(device, ["HttpClient"]) : null;
+    var webSuccess = false;
+    var dnsSuccess = false;
+    var content = "";
+    if (httpClient) {
+        safeCall(httpClient, "setHttps", [false]);
+        safeCall(httpClient, "go", [url]);
+        content = safeStringCall(httpClient, "getLastPageContent");
+        webSuccess = content.indexOf(expectedText || "NeoCampus University") >= 0;
+        dnsSuccess = content !== "";
+    }
+    return {
+        dns_finding: {
+            check: "dns_resolution_test_passed",
+            subject: deviceName,
+            status: dnsSuccess ? "success" : "warning",
+            message: dnsSuccess ? "Hostname-based HTTP request resolved" : "DNS resolution could not be confirmed through HttpClient"
+        },
+        web_finding: {
+            check: "web_test_passed",
+            subject: deviceName,
+            status: webSuccess ? "success" : "warning",
+            message: webSuccess ? "Web content retrieved successfully" : "Web content did not match expected portal page"
+        }
+    };
+}
+
+function inspectAclAndNatState() {
+    var profile = arguments.length > 0 ? arguments[0] : null;
+    var validation = profile && profile.validation ? profile.validation : {};
+    var edgeName = validation.nat_device || "EDGE-R";
+    var natNeedle = validation.nat_expect_text || "ip nat inside source list 1 interface GigabitEthernet0/1 overload";
+    var coreName = validation.acl_device || "CORE-SW1";
+    var aclNeedles = validation.acl_expect_texts || ["ip access-group GUEST-IN in", "ip access-group STUDENTS-IN in"];
+    var natFinding = {
+        check: "nat_configured",
+        status: "warning",
+        message: "NAT state could not be confirmed"
+    };
+    var aclFinding = {
+        check: "acl_applied",
+        status: "warning",
+        message: "ACL state could not be confirmed"
+    };
+    var edge = ipc.network().getDevice(edgeName);
+    var core = ipc.network().getDevice(coreName);
+    if (edge) {
+        var edgeOutput = extractCommandResponseText(edge.enterCommand("show running-config", ""));
+        if (edgeOutput.indexOf(natNeedle) >= 0) {
+            natFinding.status = "success";
+            natFinding.message = "NAT overload configuration found on " + edgeName;
+        }
+    }
+    if (core) {
+        var coreOutput = extractCommandResponseText(core.enterCommand("show running-config", ""));
+        var hasAllAclNeedles = true;
+        for (var i = 0; i < aclNeedles.length; i++) {
+            if (coreOutput.indexOf(aclNeedles[i]) < 0) {
+                hasAllAclNeedles = false;
+                break;
+            }
+        }
+        if (hasAllAclNeedles) {
+            aclFinding.status = "success";
+            aclFinding.message = "Expected ACL attachments found on " + coreName;
+        }
+    }
+    return {
+        nat_finding: natFinding,
+        acl_finding: aclFinding
+    };
+}
+
+function everyFindingSuccessful(findings) {
+    for (var i = 0; i < findings.length; i++) {
+        if (findings[i].status !== "success") {
+            return false;
+        }
+    }
+    return true;
+}
+
+function ensureDeviceFromCandidates(spec) {
+    var device = ipc.network().getDevice(spec.name);
+    if (device) {
+        return { device: device, created: false };
+    }
+
+    var workspace = ipc.appWindow().getActiveWorkspace().getLogicalWorkspace();
+    var typeCodes = spec.candidate_type_codes || [];
+    var models = spec.candidate_models || [];
+    for (var i = 0; i < typeCodes.length; i++) {
+        for (var j = 0; j < models.length; j++) {
+            try {
+                var originalName = workspace.addDevice(typeCodes[i], models[j], spec.x, spec.y);
+                if (originalName) {
+                    device = ipc.network().getDevice(originalName);
+                    if (device) {
+                        device.setName(spec.name);
+                        try {
+                            device.skipBoot();
+                        } catch (error) {
+                        }
+                        return { device: device, created: true };
+                    }
+                }
+            } catch (error) {
+            }
+        }
+    }
+
+    return { device: null, created: false };
+}
+
+function choosePrimaryWiredPort(device) {
+    var ports = device.getPorts();
+    for (var i = 0; i < ports.length; i++) {
+        if (String(ports[i]).indexOf("FastEthernet") === 0 || String(ports[i]).indexOf("GigabitEthernet") === 0 || String(ports[i]).indexOf("Ethernet") === 0) {
+            return String(ports[i]);
+        }
+    }
+    return ports.length > 0 ? String(ports[0]) : "";
+}
+
+function ensureLink(leftDeviceName, leftPortName, rightDeviceName, rightPortName, cableType) {
+    var leftDevice = ipc.network().getDevice(leftDeviceName);
+    if (!leftDevice) {
+        return false;
+    }
+    try {
+        var port = leftDevice.getPort(leftPortName);
+        var link = port ? port.getLink() : null;
+        if (link) {
+            var remotePort = link.getOtherPort(port);
+            if (remotePort && String(remotePort.getOwnerDevice().getName()) === rightDeviceName && String(remotePort.getName()) === rightPortName) {
+                return true;
+            }
+        }
+    } catch (error) {
+    }
+    var workspace = ipc.appWindow().getActiveWorkspace().getLogicalWorkspace();
+    return workspace.createLink(leftDeviceName, leftPortName, rightDeviceName, rightPortName, LINK_TYPES[cableType]) === true;
+}
+
+function getProcessForDevice(device, candidateNames) {
+    for (var i = 0; i < candidateNames.length; i++) {
+        try {
+            var process = device.getProcess(candidateNames[i]);
+            if (process) {
+                return process;
+            }
+        } catch (error) {
+        }
+    }
+    return null;
+}
+
+function requireProcess(device, candidateNames) {
+    var process = getProcessForDevice(device, candidateNames);
+    if (!process) {
+        throw "Required process missing on " + device.getName() + ": " + candidateNames.join(", ");
+    }
+    return process;
+}
+
+function requireDevice(deviceName) {
+    var device = ipc.network().getDevice(deviceName);
+    if (!device) {
+        throw "Device not found: " + deviceName;
+    }
+    return device;
+}
+
+function safeCall(target, methodName, args) {
+    try {
+        if (target && target[methodName]) {
+            return target[methodName].apply(target, args || []);
+        }
+    } catch (error) {
+    }
+    return null;
+}
+
+function safeStringCall(target, methodName, args) {
+    var value = safeCall(target, methodName, args || []);
+    if (value === null || value === undefined) {
+        return "";
+    }
+    return String(value);
+}
+
+function safeNumberCall(target, methodName, args) {
+    var value = safeCall(target, methodName, args || []);
+    if (value === null || value === undefined || value === "") {
+        return 0;
+    }
+    return parseInt(value, 10);
+}
+
+function safeBoolCall(target, methodName, args) {
+    return safeCall(target, methodName, args || []) === true;
+}
+
+function everyItem(items, fieldName) {
+    for (var i = 0; i < items.length; i++) {
+        if (items[i][fieldName] !== true) {
+            return false;
+        }
+    }
+    return true;
+}
+
+function vectorContains(items, value) {
+    for (var i = 0; i < items.length; i++) {
+        if (String(items[i]) === value) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function intOrDefault(value, fallbackValue) {
+    var parsed = parseInt(value, 10);
+    if (isNaN(parsed)) {
+        return fallbackValue;
+    }
+    return parsed;
+}
+
+function dedupeStrings(items) {
+    var result = [];
+    var seen = {};
+    for (var i = 0; i < items.length; i++) {
+        var key = String(items[i]);
+        if (!seen[key]) {
+            seen[key] = true;
+            result.push(key);
+        }
+    }
+    return result;
 }
 
 function clearWorkspace() {
