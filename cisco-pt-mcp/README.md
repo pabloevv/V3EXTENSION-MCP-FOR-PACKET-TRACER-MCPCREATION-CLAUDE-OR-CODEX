@@ -165,6 +165,21 @@ Use same stdio launch target:
 - args: `["-m", "src.server"]`
 - cwd: `D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp`
 
+Example global Claude config shape:
+
+```json
+{
+  "mcpServers": {
+    "cisco-pt-mcp": {
+      "type": "stdio",
+      "command": "D:\\AA_IA_PROYECTOS\\V2MCP-PACKET-TRACER\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "src.server"],
+      "cwd": "D:\\AA_IA_PROYECTOS\\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\\cisco-pt-mcp"
+    }
+  }
+}
+```
+
 ## Install MCPBridge in Packet Tracer
 
 Packet Tracer exports encrypted `.pts` files itself. Only the actual PT module payload lives in `packet_tracer/`. NeoCampus planning/support JS lives in `neocampus_support/` and does not need to be imported into Packet Tracer.
@@ -361,6 +376,62 @@ Validated inputs:
 - `device_name`
 - `x`
 - `y`
+- optional `physical_modules`
+- optional `module_requirements`
+- optional `available_module_ids`
+
+`module_requirements` supports generic selection instead of hardcoding one module id.
+
+Example:
+
+```json
+{
+  "device_model": "PC-PT",
+  "device_name": "PC-WIFI-1",
+  "x": 300,
+  "y": 220,
+  "module_requirements": [
+    {
+      "required_tags": ["wireless", "802.11ac"],
+      "slot_index": 0
+    }
+  ]
+}
+```
+
+### `pt_prepare_device_modules`
+
+Now accepts either:
+
+- explicit `physical_modules`
+- generic `module_requirements`
+
+### `pt_plan_device_modules`
+
+Dry-run module selection for validated models.
+
+Returns:
+
+- resolved `module_plan`
+- `selected_module_ids`
+- `primary_port`
+- `effective_ports`
+
+### `pt_add_candidate_device`
+
+Use for IoT endpoints, phones, doors, sensors, A/C units, and other PT models not yet in validated catalog.
+
+Required:
+
+- `device_name`
+- `x`
+- `y`
+- `candidate_models`
+- `candidate_type_codes`
+
+### `pt_connect_candidate_devices`
+
+Use when at least one side is candidate-only and you already know explicit port names.
 
 ### `pt_connect_devices`
 
@@ -407,6 +478,23 @@ Example static:
   "dns_server": "8.8.8.8"
 }
 ```
+
+### `pt_configure_iot_server`
+
+Can:
+
+- create `Server-PT` if missing
+- configure DHCP or static IPv4
+- enable IoT service
+- attempt IoT account creation
+
+### `pt_configure_iot_device`
+
+Can:
+
+- configure DHCP or static IPv4 on endpoint interface
+- configure wireless SSID/password if PT exposes `WirelessClient`
+- attempt remote IoT registration if PT exposes `IoeClient`
 
 ### `pt_ping`
 
@@ -462,6 +550,7 @@ Current validated catalogs:
 - `catalogs/devices.json`
 - `catalogs/ports.json`
 - `catalogs/cables.json`
+- `catalogs/modules.json`
 
 Current minimum supported models:
 

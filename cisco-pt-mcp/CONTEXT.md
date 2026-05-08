@@ -833,3 +833,325 @@ What it proves:
 - automatic device names work
 - device IDs and slot metadata are assigned
 - generated device positions stay inside generated areas
+
+## 25. Generic topology spec builder
+
+There is now a higher-level arbitrary topology builder:
+
+- [server/topology_spec_builder.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\server\topology_spec_builder.py)
+
+Main goal:
+
+- turn `topology_spec -> runtime_profile + runtime_operations`
+- avoid hardcoding one topology at a time
+
+Current abstraction layers:
+
+1. area generation
+2. device generation
+3. link expansion
+4. automatic port assignment
+5. role-template config generation
+6. wireless/IoT/canvas profile extraction
+
+Supported link spec forms:
+
+- `direct`
+- `star`
+- `chain`
+
+Automatic port assignment rules:
+
+- uses explicit `left_port` / `right_port` first
+- else uses device `port_names` or `primary_port`
+- else uses validated port catalog for known models
+- preference hints supported:
+  - `gigabit`
+  - `fastethernet`
+  - `ethernet`
+  - `uplink`
+  - `access`
+
+Current role templates:
+
+- `router`
+- `edge_router`
+- `switch`
+- `l2_switch`
+- `l3_switch`
+- `multilayer_switch`
+- `host`
+- `server`
+- `pc`
+- `laptop`
+- `access_point`
+- `wireless_client`
+- `iot_endpoint`
+- `iot_device`
+
+Runtime step kinds now supported in toolkit:
+
+- `add_device`
+- `add_candidate_device`
+- `connect_devices`
+- `connect_candidate_devices`
+- `send_cli_commands`
+- `configure_pc_ip`
+
+Important split:
+
+- validated models go through catalog validation and normal `add_device`
+- candidate-only devices go through `add_candidate_device`
+- this is how arbitrary PT-side devices can be attempted without forcing them into current safe catalog
+
+## 26. Candidate-device path
+
+Why this exists:
+
+- catalog still covers only a small validated core
+- PT bridge supports more device models than catalog currently validates
+
+PT-side support now includes candidate-device placement via:
+
+- `add_candidate_device` in [packet_tracer/bridge_controller.js](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\packet_tracer\bridge_controller.js)
+
+Usage model:
+
+- provide `candidate_models`
+- provide `candidate_type_codes`
+- PT bridge tries combinations until one works
+
+This is especially useful for:
+
+- APs
+- smartphones
+- tablets
+- wireless end devices
+- Smart Door
+- Smart Light
+- Smoke Detector
+- Temperature Sensor
+- Camera
+- Motion Sensor
+- Sprinkler
+- Smart Fan
+
+Important limit:
+
+- automatic port validation for candidate-only devices is not guaranteed
+- if the candidate device needs wired links and is not catalog-validated, prefer explicit `port_names`, `primary_port`, or explicit link port fields
+
+## 27. Generic topology tool
+
+Toolkit now exposes:
+
+- `pt_build_topology_from_spec`
+
+Behavior:
+
+- generates package when `execute=false`
+- optionally clears workspace
+- executes generated runtime steps
+- then optionally runs:
+  - `configure_server_services`
+  - `configure_wireless`
+  - `create_iot_devices`
+  - `register_iot_devices`
+  - `create_canvas_rectangles`
+  - `create_canvas_notes`
+
+depending on generated profile contents
+
+## 28. New tests
+
+Added:
+
+- [tests/test_topology_spec_builder.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\tests\test_topology_spec_builder.py)
+
+It verifies:
+
+- star-topology link expansion
+- automatic switch-port assignment
+- host DHCP op generation
+- router/L3-switch template generation
+- wireless/IoT profile extraction
+- candidate-device runtime op generation
+
+Latest local test run:
+
+- `python -m unittest discover -s tests -p "test_*.py"`
+- result: `21 tests OK`
+
+Latest PT readiness probe in this session:
+
+- failed with `All connection attempts failed`
+- so live PT verification still blocked by offline bridge/runtime
+
+## 29. Generic physical-module selection
+
+New catalog:
+
+- `catalogs/modules.json`
+
+Purpose:
+
+- stop hardcoding module ids in one-off topology scripts
+- select host/device modules from requirements + topology context
+- expose resulting ports so link assignment and host IP config can use them
+
+Current curated module metadata includes:
+
+- copper NICs
+- fiber NICs
+- Wi-Fi modules
+- cellular modules
+- analog modem
+- audio peripherals
+
+Main implementation:
+
+- [server/module_selection.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\server\module_selection.py)
+
+Current behavior:
+
+- explicit `physical_modules` still works
+- new `module_requirements` can select modules by tags instead of fixed module id
+- topology builder can infer module need from:
+  - `role_template=wireless_client`
+  - `wireless_standard`
+  - `wan_access`
+  - link-side port preferences like `gigabit`, `fast`, `wireless`, `cellular`
+  - explicit link port names like `GigabitEthernet0`, `Wireless0`, `Cellular0`
+
+Important outputs after selection:
+
+- `physical_modules`
+- `selected_module_ids`
+- `primary_port`
+- `port_names`
+- `module_selection_mode`
+
+Where it is used:
+
+- `pt_build_topology_from_spec`
+- `pt_add_device`
+- `pt_prepare_device_modules`
+- `pt_plan_device_modules`
+
+Tool-level change:
+
+- `pt_plan_device_modules` now exists as dry-run selector
+- `pt_add_device` and `pt_prepare_device_modules` accept:
+  - `physical_modules`
+  - `module_requirements`
+  - optional `available_module_ids`
+
+Catalog/validation changes:
+
+- `catalogs/devices.json` now declares curated `supported_modules` for `PC-PT`
+- `catalogs/ports.json` now exposes union modular host ports so validated link/config tools can target:
+  - `FastEthernet0`
+  - `GigabitEthernet0`
+  - `Wireless0`
+  - `Cellular0`
+  - `Modem0`
+
+Current curated PC module list came from Packet Tracer physical-module view shown in session:
+
+- `WMP300N`
+- `PT-HOST-NM-1AM`
+- `PT-HOST-NM-1CFE`
+- `PT-HOST-NM-1CGE`
+- `PT-HOST-NM-1FFE`
+- `PT-HOST-NM-1FFE-SM`
+- `PT-HOST-NM-1FGE`
+- `PT-HOST-NM-1FGE-SM`
+- `PT-HOST-NM-1W`
+- `PT-HOST-NM-1W-A`
+- `PT-HOST-NM-1W-AC`
+- `PT-HOST-NM-3G/4G`
+- `PT-HOST-NM-5G`
+- `PT-HEADPHONE`
+- `PT-MICROPHONE`
+
+New tests added in [tests/test_topology_spec_builder.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\tests\test_topology_spec_builder.py):
+
+- validated PC wireless-client auto-module selection chooses `PT-HOST-NM-1W-AC`
+- gigabit link preference auto-selects `PT-HOST-NM-1CGE`
+- audio requirements can select `PT-MICROPHONE` + `PT-HEADPHONE`
+
+Latest local verification after this refactor:
+
+- `python -c "import server.toolkit; print('ok')"` -> OK
+- `python -m unittest discover -s tests -p "test_*.py"` -> `24 tests OK`
+
+Latest PT MCP readiness after this refactor:
+
+- `get_real_mode_readiness` failed with `All connection attempts failed`
+- so no live Packet Tracer smoke could run in this session
+
+## 30. IoT device + server config path
+
+New public MCP tools in [server/toolkit.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\server\toolkit.py):
+
+- `pt_add_candidate_device`
+- `pt_connect_candidate_devices`
+- `pt_configure_iot_server`
+- `pt_configure_iot_device`
+
+Main purpose:
+
+- create candidate-only PT IoT devices directly
+- connect candidate devices with explicit ports
+- create/configure IoT-capable servers
+- configure IoT endpoint addressing, wireless, and remote registration
+
+Bridge-side support added in [packet_tracer/bridge_controller.js](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\packet_tracer\bridge_controller.js):
+
+- generic `applyEndpointIpConfig(...)`
+- `configureIotServerSpec(...)`
+- `configureExistingIoTDevice(...)`
+- runtime op handling for:
+  - `configure_endpoint_ip`
+  - `configure_iot_server`
+  - `configure_iot_device`
+
+Important behavior:
+
+- `configure_pc_ip` path is now internally generalized to same endpoint-IP helper used for IoT endpoints
+- IoT profile registration flow now reuses same generic IoT-device config helper instead of only calling `setupRemoteApi(...)`
+- runtime profile extraction for `iot_endpoint` / `iot_device` now preserves:
+  - interface name
+  - IP mode/static fields
+  - SSID/password
+  - registration mode/server/ip/user/password
+
+Current limits:
+
+- current API still may not expose enough methods on all PT IoT models
+- Home Gateway registration is still best-effort and not verified
+- Remote-server registration tries common `IoeClient` method names, but live PT confirmation still requires online bridge/runtime
+
+New tests:
+
+- [tests/test_toolkit_iot.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\tests\test_toolkit_iot.py)
+- updated [tests/test_topology_spec_builder.py](D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp\tests\test_topology_spec_builder.py)
+
+Latest local verification after IoT refactor:
+
+- `python -c "import server.toolkit; print('ok')"` -> OK
+- `python -m unittest discover -s tests -p "test_*.py"` -> `26 tests OK`
+- `node --check packet_tracer/bridge_controller.js` -> OK
+
+Claude hookup done in this session:
+
+- global Claude config file detected at `C:\Users\INTEL\.claude.json`
+- top-level `mcpServers.cisco-pt-mcp` added with:
+  - command: `D:\AA_IA_PROYECTOS\V2MCP-PACKET-TRACER\.venv\Scripts\python.exe`
+  - args: `-m src.server`
+  - cwd: `D:\AA_IA_PROYECTOS\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\cisco-pt-mcp`
+
+Claude CLI note:
+
+- `claude` command was not available in PATH in this session
+- so integration was done by editing Claude global config directly instead of using CLI helper commands

@@ -115,6 +115,25 @@ function invokeIpcOperation(webViewId, callbackFunc, operationId, operationType,
             return;
         }
 
+        if (operationType === "add_candidate_device") {
+            var candidateResult = ensureDeviceFromCandidates({
+                name: payload.device_name,
+                x: payload.x,
+                y: payload.y,
+                candidate_type_codes: payload.candidate_type_codes || [],
+                candidate_models: payload.candidate_models || []
+            });
+            if (!candidateResult.device) {
+                replyError(webView, callbackFunc, operationId, "No candidate device could be created for " + payload.device_name);
+                return;
+            }
+            replyOk(webView, callbackFunc, operationId, {
+                device_name: payload.device_name,
+                created: candidateResult.created === true
+            });
+            return;
+        }
+
         if (operationType === "connect_devices") {
             var linkType = LINK_TYPES[payload.cable_type];
             if (linkType === undefined) {
@@ -276,6 +295,25 @@ function invokeIpcOperationNoCallback(webViewId, operationId, operationType, pay
             return;
         }
 
+        if (operationType === "add_candidate_device") {
+            var genericResult = ensureDeviceFromCandidates({
+                name: parsedPayload.device_name,
+                x: parsedPayload.x,
+                y: parsedPayload.y,
+                candidate_type_codes: parsedPayload.candidate_type_codes || [],
+                candidate_models: parsedPayload.candidate_models || []
+            });
+            if (!genericResult.device) {
+                dispatchResultToWebView(webView, operationId, false, {}, "No candidate device could be created for " + parsedPayload.device_name);
+                return;
+            }
+            dispatchResultToWebView(webView, operationId, true, {
+                device_name: parsedPayload.device_name,
+                created: genericResult.created === true
+            }, "");
+            return;
+        }
+
         if (operationType === "connect_devices") {
             var linkType = LINK_TYPES[parsedPayload.cable_type];
             if (linkType === undefined) {
@@ -311,37 +349,17 @@ function invokeIpcOperationNoCallback(webViewId, operationId, operationType, pay
                 dispatchResultToWebView(webView, operationId, false, {}, "Device not found: " + parsedPayload.device_name);
                 return;
             }
-            if (parsedPayload.dhcp === true) {
-                pc.setDhcpFlag(true);
-                dispatchResultToWebView(webView, operationId, true, {
-                    configured: true,
-                    device_name: parsedPayload.device_name,
-                    port: parsedPayload.port || "FastEthernet0",
-                    dhcp: true
-                }, "");
+            dispatchResultToWebView(webView, operationId, true, applyEndpointIpConfig(pc, parsedPayload, "FastEthernet0"), "");
+            return;
+        }
+
+        if (operationType === "configure_endpoint_ip") {
+            var endpoint = ipc.network().getDevice(parsedPayload.device_name);
+            if (!endpoint) {
+                dispatchResultToWebView(webView, operationId, false, {}, "Device not found: " + parsedPayload.device_name);
                 return;
             }
-            pc.setDhcpFlag(false);
-            var port = pc.getPort(parsedPayload.port || "FastEthernet0");
-            if (!port) {
-                dispatchResultToWebView(webView, operationId, false, {}, "Port not found: " + (parsedPayload.port || "FastEthernet0"));
-                return;
-            }
-            if (parsedPayload.ip_address && parsedPayload.subnet_mask) {
-                port.setIpSubnetMask(parsedPayload.ip_address, parsedPayload.subnet_mask);
-            }
-            if (parsedPayload.default_gateway) {
-                port.setDefaultGateway(parsedPayload.default_gateway);
-            }
-            if (parsedPayload.dns_server) {
-                port.setDnsServerIp(parsedPayload.dns_server);
-            }
-            dispatchResultToWebView(webView, operationId, true, {
-                configured: true,
-                device_name: parsedPayload.device_name,
-                port: parsedPayload.port || "FastEthernet0",
-                dhcp: false
-            }, "");
+            dispatchResultToWebView(webView, operationId, true, applyEndpointIpConfig(endpoint, parsedPayload, "FastEthernet0"), "");
             return;
         }
 
@@ -1028,6 +1046,40 @@ function prepareModulesOnDevice(device, modulePlan) {
     return results;
 }
 
+function applyEndpointIpConfig(device, spec, defaultPortName) {
+    var portName = spec.port || defaultPortName || "FastEthernet0";
+    if (device.setDhcpFlag) {
+        device.setDhcpFlag(spec.dhcp === true);
+    }
+    if (spec.dhcp === true) {
+        return {
+            configured: true,
+            device_name: spec.device_name,
+            port: portName,
+            dhcp: true
+        };
+    }
+    var port = device.getPort ? device.getPort(portName) : null;
+    if (!port) {
+        throw "Port not found: " + portName;
+    }
+    if (spec.ip_address && spec.subnet_mask && port.setIpSubnetMask) {
+        port.setIpSubnetMask(spec.ip_address, spec.subnet_mask);
+    }
+    if (spec.default_gateway && port.setDefaultGateway) {
+        port.setDefaultGateway(spec.default_gateway);
+    }
+    if (spec.dns_server && port.setDnsServerIp) {
+        port.setDnsServerIp(spec.dns_server);
+    }
+    return {
+        configured: true,
+        device_name: spec.device_name,
+        port: portName,
+        dhcp: false
+    };
+}
+
 function activateInterfaceIfSupported(deviceName, portName, supportsCli) {
     var logs = [];
     if (supportsCli !== true) {
@@ -1189,6 +1241,9 @@ function executeAdvancedOperation(operationType, payload) {
         if (operationType === "configure_mail_service") {
             return handledSuccess(configureMailService(resolveNeoCampusProfile(payload)));
         }
+        if (operationType === "configure_email_client") {
+            return handledSuccess(configureEmailClientProfile(payload || {}));
+        }
         if (operationType === "configure_web_service") {
             return handledSuccess(configureWebService(resolveNeoCampusProfile(payload)));
         }
@@ -1197,6 +1252,9 @@ function executeAdvancedOperation(operationType, payload) {
         }
         if (operationType === "configure_iot_service") {
             return handledSuccess(configureIotService(resolveNeoCampusProfile(payload)));
+        }
+        if (operationType === "configure_iot_server") {
+            return handledSuccess(configureIotServerSpec(payload || {}));
         }
         if (operationType === "configure_wireless") {
             return handledSuccess(configureWireless(resolveNeoCampusProfile(payload)));
@@ -1207,11 +1265,17 @@ function executeAdvancedOperation(operationType, payload) {
         if (operationType === "register_iot_devices") {
             return handledSuccess(registerIoTDevices(resolveNeoCampusProfile(payload)));
         }
+        if (operationType === "configure_iot_device") {
+            return handledSuccess(configureExistingIoTDevice(payload || {}));
+        }
         if (operationType === "create_canvas_rectangles") {
             return handledSuccess(createCanvasRectangles(resolveNeoCampusProfile(payload)));
         }
         if (operationType === "create_canvas_notes") {
             return handledSuccess(createCanvasNotes(resolveNeoCampusProfile(payload)));
+        }
+        if (operationType === "create_canvas_custom_notes") {
+            return handledSuccess(createCanvasCustomNotes(payload || {}));
         }
         if (operationType === "validate_neocampus_topology") {
             return handledSuccess(validateNeoCampusTopology(resolveNeoCampusProfile(payload)));
@@ -1698,6 +1762,10 @@ function readFtpUserState(manager, username, expectedPerms) {
 
 function configureIotService(profile) {
     var spec = profile.servers.iot;
+    return configureIotServerSpec(spec);
+}
+
+function configureIotServerSpec(spec) {
     var result = {
         service: "iot",
         device_name: spec.device_name,
@@ -1719,22 +1787,24 @@ function configureIotService(profile) {
         result.limitations.push("IoeServer process does not expose enable/disable methods in the current API.");
     }
 
-    if (manager) {
+    if (manager && spec.account && spec.account.username) {
         result.manager_methods = describeObjectMethods(manager);
         attemptIoTUserCreation(manager, spec.account);
+    } else if (manager) {
+        result.manager_methods = describeObjectMethods(manager);
     } else {
         result.limitations.push("IoeUserManager process is unavailable on IOT-SRV.");
     }
 
-    if (device.validateIoeUser) {
+    if (device.validateIoeUser && spec.account && spec.account.username) {
         result.account_validated = device.validateIoeUser(spec.account.username, spec.account.password) === true;
     }
 
-    if (!result.account_validated) {
+    if (spec.account && spec.account.username && !result.account_validated) {
         result.limitations.push("IoT account creation could not be verified through validateIoeUser().");
     }
 
-    result.success = result.account_validated;
+    result.success = (!!serverProcess) && (!spec.account || !spec.account.username || result.account_validated === true);
     return result;
 }
 
@@ -1923,24 +1993,22 @@ function registerIoTDevices(profile) {
     var serverUrlHost = profile.servers.iot.registration_server;
     var serverUrlIp = profile.servers.iot.registration_ip;
     for (var i = 0; i < profile.iot_devices.length; i++) {
-        var device = ipc.network().getDevice(profile.iot_devices[i].name);
-        var registration = {
-            name: profile.iot_devices[i].name,
-            setup_remote_api: false,
-            methods: []
-        };
-        if (device) {
-            var client = getProcessForDevice(device, ["IoeClient"]);
-            if (client) {
-                registration.methods = describeObjectMethods(client);
-                if (client.setupRemoteApi) {
-                    registration.setup_remote_api = (client.setupRemoteApi("http://" + serverUrlHost) === true);
-                    if (registration.setup_remote_api !== true) {
-                        registration.setup_remote_api = (client.setupRemoteApi("http://" + serverUrlIp) === true);
-                    }
-                }
-            }
-        }
+        var registration = configureExistingIoTDevice({
+            device_name: profile.iot_devices[i].name,
+            interface_name: profile.iot_devices[i].interface_name || "Wireless0",
+            dhcp: String(profile.iot_devices[i].ip_mode || "dhcp").toLowerCase() !== "static",
+            ip_address: profile.iot_devices[i].ip_address,
+            subnet_mask: profile.iot_devices[i].subnet_mask,
+            default_gateway: profile.iot_devices[i].default_gateway,
+            dns_server: profile.iot_devices[i].dns_server,
+            preferred_ssid: profile.iot_devices[i].preferred_ssid,
+            wireless_password: profile.iot_devices[i].password,
+            registration_mode: profile.iot_devices[i].registration_mode || "remote_server",
+            registration_server: profile.iot_devices[i].registration_server || serverUrlHost,
+            registration_ip: profile.iot_devices[i].registration_ip || serverUrlIp,
+            registration_username: profile.iot_devices[i].registration_username || profile.servers.iot.account.username,
+            registration_password: profile.iot_devices[i].registration_password || profile.servers.iot.account.password
+        });
         if (registration.setup_remote_api !== true) {
             result.limitations.push("IoT registration could not be verified for " + profile.iot_devices[i].name + ".");
         }
@@ -1948,6 +2016,123 @@ function registerIoTDevices(profile) {
     }
     result.success = everyItem(result.registrations, "setup_remote_api");
     return result;
+}
+
+function configureExistingIoTDevice(spec) {
+    var result = {
+        name: spec.device_name,
+        interface_name: spec.interface_name || "Wireless0",
+        success: false,
+        addressing_configured: false,
+        wireless_configured: false,
+        setup_remote_api: false,
+        wireless_methods: [],
+        registration_methods: [],
+        manual_steps: [
+            "Open " + spec.device_name + " > Config and verify IP, wireless, and IoT server settings if automation could not complete."
+        ],
+        limitations: []
+    };
+    var device = requireDevice(spec.device_name);
+    if (spec.dhcp === true || (spec.ip_address && spec.subnet_mask)) {
+        try {
+            applyEndpointIpConfig(device, {
+                device_name: spec.device_name,
+                port: result.interface_name,
+                dhcp: spec.dhcp === true,
+                ip_address: spec.ip_address,
+                subnet_mask: spec.subnet_mask,
+                default_gateway: spec.default_gateway,
+                dns_server: spec.dns_server
+            }, result.interface_name);
+            result.addressing_configured = true;
+        } catch (error) {
+            result.limitations.push("Addressing could not be fully configured: " + String(error));
+        }
+    }
+
+    if (spec.preferred_ssid) {
+        result.wireless_configured = configureIoTWirelessClient(device, spec, result);
+    } else {
+        result.wireless_configured = true;
+    }
+
+    if ((spec.registration_mode || "remote_server") === "remote_server") {
+        result.setup_remote_api = attemptIoTClientRemoteRegistration(device, spec, result);
+    } else if (spec.registration_mode === "none") {
+        result.setup_remote_api = true;
+    } else {
+        result.limitations.push("Home Gateway registration automation is not verified in current API.");
+    }
+
+    result.success = result.addressing_configured && result.wireless_configured && result.setup_remote_api;
+    return result;
+}
+
+function configureIoTWirelessClient(device, spec, result) {
+    var process = getProcessForDevice(device, ["WirelessClient"]);
+    if (!process) {
+        result.limitations.push("WirelessClient process unavailable on " + spec.device_name + ".");
+        return false;
+    }
+    result.wireless_methods = describeObjectMethods(process);
+    var password = spec.wireless_password || "";
+    if (process.setCurrentProfileStringIPs) {
+        process.setCurrentProfileStringIPs(spec.device_name + "-PROFILE", spec.preferred_ssid, 3, "", 4, 4, "", "", password, true, false, "", "", "", "");
+    }
+    safeCall(process, "setNetworkType", [3]);
+    safeCall(process, "setSsid", [spec.preferred_ssid]);
+    safeCall(process, "setAuthenType", [4]);
+    safeCall(process, "setEncryptType", [4]);
+    var wpa = safeCall(process, "getWpaProcess", []);
+    if (wpa) {
+        safeCall(wpa, "setKey", [password]);
+        safeCall(wpa, "setPasswd", [password]);
+    }
+    safeCall(process, "resetAllAssociations", []);
+    return safeStringCall(process, "getSsid") === spec.preferred_ssid;
+}
+
+function attemptIoTClientRemoteRegistration(device, spec, result) {
+    var client = getProcessForDevice(device, ["IoeClient"]);
+    if (!client) {
+        result.limitations.push("IoeClient process unavailable on " + spec.device_name + ".");
+        return false;
+    }
+    result.registration_methods = describeObjectMethods(client);
+    var serverUrl = chooseIoTRemoteUrl(spec.registration_server, spec.registration_ip);
+    var configured = false;
+    if (client.setupRemoteApi && serverUrl) {
+        configured = client.setupRemoteApi(serverUrl) === true;
+    }
+    tryMethodCandidates(client, ["setUserName", "setUsername", "setUser", "setLoginName"], [spec.registration_username || ""]);
+    tryMethodCandidates(client, ["setPasswd", "setPassword", "setKey"], [spec.registration_password || ""]);
+    if (!configured) {
+        configured = tryMethodCandidates(client, ["register", "login", "connect", "startRegistration"], []);
+    }
+    return configured;
+}
+
+function chooseIoTRemoteUrl(hostName, ipAddress) {
+    if (hostName) {
+        return String(hostName).indexOf("http") === 0 ? String(hostName) : "http://" + String(hostName);
+    }
+    if (ipAddress) {
+        return "http://" + String(ipAddress);
+    }
+    return "";
+}
+
+function tryMethodCandidates(target, methodNames, args) {
+    for (var i = 0; i < methodNames.length; i++) {
+        if (target[methodNames[i]]) {
+            var response = safeCall(target, methodNames[i], args || []);
+            if (response === true || response === 1 || response === "true") {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 function createCanvasRectangles(profile) {
@@ -2015,6 +2200,35 @@ function createCanvasNotes(profile) {
             layer: notes[i].layer,
             text: safeStringCall(workspace, "getCanvasNoteText", [noteId]),
             valid: safeStringCall(workspace, "getCanvasNoteText", [noteId]) === notes[i].text
+        });
+    }
+    result.success = everyItem(result.notes, "valid");
+    return result;
+}
+
+function createCanvasCustomNotes(payload) {
+    var workspace = ipc.appWindow().getActiveWorkspace().getLogicalWorkspace();
+    var inputNotes = payload && payload.notes ? payload.notes : [];
+    var result = {
+        success: false,
+        notes: [],
+        manual_steps: []
+    };
+    for (var i = 0; i < inputNotes.length; i++) {
+        var spec = inputNotes[i] || {};
+        var text = String(spec.text || "");
+        var x = intOrDefault(spec.x, 20);
+        var y = intOrDefault(spec.y, 20);
+        var layer = intOrDefault(spec.layer, 1001);
+        var noteId = workspace.addNote(x, y, layer, text);
+        result.notes.push({
+            name: String(spec.name || ""),
+            id: noteId,
+            x: x,
+            y: y,
+            layer: layer,
+            text: safeStringCall(workspace, "getCanvasNoteText", [noteId]),
+            valid: safeStringCall(workspace, "getCanvasNoteText", [noteId]) === text
         });
     }
     result.success = everyItem(result.notes, "valid");

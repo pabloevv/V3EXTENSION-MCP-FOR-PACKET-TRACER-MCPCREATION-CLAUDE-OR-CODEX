@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "modules": {
+    "PT-HOST-NM-1AM": {
+      "port_names": ["Modem0"],
+      "primary_port": "Modem0",
+      "tags": ["analog", "modem", "pstn", "wan"]
+    },
+    "PT-HOST-NM-1CFE": {
+      "port_names": ["FastEthernet0"],
+      "primary_port": "FastEthernet0",
+      "tags": ["wired", "lan", "copper", "ethernet", "fast", "fastethernet"]
+    },
+    "PT-HOST-NM-1CGE": {
+      "port_names": ["GigabitEthernet0"],
+      "primary_port": "GigabitEthernet0",
+      "tags": ["wired", "lan", "copper", "ethernet", "gigabit"]
+    },
+    "PT-HOST-NM-1FFE": {
+      "port_names": ["FastEthernet0"],
+      "primary_port": "FastEthernet0",
+      "tags": ["wired", "lan", "fiber", "ethernet", "fast", "fastethernet"]
+    },
+    "PT-HOST-NM-1FFE-SM": {
+      "port_names": ["FastEthernet0"],
+      "primary_port": "FastEthernet0",
+      "tags": ["wired", "lan", "fiber", "singlemode", "ethernet", "fast", "fastethernet"]
+    },
+    "PT-HOST-NM-1FGE": {
+      "port_names": ["GigabitEthernet0"],
+      "primary_port": "GigabitEthernet0",
+      "tags": ["wired", "lan", "fiber", "ethernet", "gigabit"]
+    },
+    "PT-HOST-NM-1FGE-SM": {
+      "port_names": ["GigabitEthernet0"],
+      "primary_port": "GigabitEthernet0",
+      "tags": ["wired", "lan", "fiber", "singlemode", "ethernet", "gigabit"]
+    },
+    "PT-HOST-NM-1W": {
+      "port_names": ["Wireless0"],
+      "primary_port": "Wireless0",
+      "tags": ["wireless", "wifi", "802.11b", "802.11g", "2.4ghz", "lan"]
+    },
+    "PT-HOST-NM-1W-A": {
+      "port_names": ["Wireless0"],
+      "primary_port": "Wireless0",
+      "tags": ["wireless", "wifi", "802.11a", "5ghz", "lan"]
+    },
+    "PT-HOST-NM-1W-AC": {
+      "port_names": ["Wireless0"],
+      "primary_port": "Wireless0",
+      "tags": ["wireless", "wifi", "802.11ac", "5ghz", "lan"]
+    },
+    "PT-HOST-NM-3G/4G": {
+      "port_names": ["Cellular0"],
+      "primary_port": "Cellular0",
+      "tags": ["cellular", "wan", "3g", "4g", "lte"]
+    },
+    "PT-HOST-NM-5G": {
+      "port_names": ["Cellular0"],
+      "primary_port": "Cellular0",
+      "tags": ["cellular", "wan", "5g"]
+    },
+    "WMP300N": {
+      "port_names": ["Wireless0"],
+      "primary_port": "Wireless0",
+      "tags": ["wireless", "wifi", "802.11n", "2.4ghz", "lan"]
+    },
+    "PT-HEADPHONE": {
+      "port_names": [],
+      "tags": ["audio", "output", "headphone"]
+    },
+    "PT-MICROPHONE": {
+      "port_names": [],
+      "tags": ["audio", "input", "microphone"]
+    }
+  }
+}

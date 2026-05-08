@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "cisco-pt-mcp": {
+      "command": "D:\\AA_IA_PROYECTOS\\V2MCP-PACKET-TRACER\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "src.server"],
+      "cwd": "D:\\AA_IA_PROYECTOS\\V3EXTENSION-MCP-FOR-PACKET-TRACER+MCPCREATION-CLAUDE-OR-CODEX\\cisco-pt-mcp"
+    }
+  }
+}

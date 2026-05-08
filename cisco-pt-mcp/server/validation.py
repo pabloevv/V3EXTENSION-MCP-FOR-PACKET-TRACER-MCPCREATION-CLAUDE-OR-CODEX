@@ -33,6 +33,7 @@ class CatalogValidator:
         self._devices = catalogs.devices["devices"]
         self._ports = catalogs.ports["ports"]
         self._cables = catalogs.cables["cables"]
+        self._modules = catalogs.modules["modules"]
         self._alias_map = self._build_alias_map()
 
     def _build_alias_map(self) -> dict[str, str]:
@@ -94,6 +95,21 @@ class CatalogValidator:
                 {"model": model, "requested_port": port_name, "available_ports": allowed_ports},
             )
         return port_name
+
+    def get_ports_for_model(self, model: str) -> list[str]:
+        device_meta = self.get_device_meta(model)
+        port_catalog_name = device_meta["ports_catalog"]
+        return [str(port_name) for port_name in self._ports[port_catalog_name]]
+
+    def get_base_ports_for_model(self, model: str) -> list[str]:
+        device_meta = self.get_device_meta(model)
+        base_ports = device_meta.get("base_ports")
+        if base_ports:
+            return [str(port_name) for port_name in base_ports]
+        return self.get_ports_for_model(model)
+
+    def get_module_meta(self, module_id: str) -> dict[str, Any] | None:
+        return self._modules.get(str(module_id).strip())
 
     def validate_cable(self, cable_type: str) -> str:
         if cable_type not in self._cables:

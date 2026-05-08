@@ -24,9 +24,11 @@ from .bridge_state import BridgeState
 from .catalog import Catalogs
 from .neocampus import build_neocampus_university_package
 from .neocampus_reports import write_status_artifacts
+from .module_selection import plan_device_modules
 from .results import ok
 from .simple_feature_demo import build_simple_feature_demo_package, build_simple_feature_demo_profile
 from .smart_university_profile import build_smart_university_profile
+from .topology_spec_builder import build_topology_package_from_spec
 from .validation import CatalogValidator, ValidationError, validate_cli_mode, validate_ipv4, validate_subnet_mask
 
 
@@ -36,6 +38,50 @@ class ToolDefinition:
     description: str
     input_schema: dict[str, Any]
     handler: Callable[[dict[str, Any]], dict[str, Any]]
+
+
+def _module_plan_array_schema() -> dict[str, Any]:
+    return {
+        "type": "array",
+        "items": {
+            "type": "object",
+            "properties": {
+                "module_id": {"type": "string"},
+                "slot_index": {"type": "integer"},
+                "remove_existing": {"type": "boolean"},
+            },
+            "required": ["module_id", "slot_index"],
+            "additionalProperties": False,
+        },
+    }
+
+
+def _module_requirements_array_schema() -> dict[str, Any]:
+    return {
+        "type": "array",
+        "items": {
+            "type": "object",
+            "properties": {
+                "module_id": {"type": "string"},
+                "slot_index": {"type": "integer"},
+                "required_tags": {"type": "array", "items": {"type": "string"}},
+                "preferred_tags": {"type": "array", "items": {"type": "string"}},
+                "excluded_tags": {"type": "array", "items": {"type": "string"}},
+                "preferred_module_ids": {"type": "array", "items": {"type": "string"}},
+                "remove_existing": {"type": "boolean"},
+                "make_primary_port": {"type": "boolean"},
+                "adopt_ports": {"type": "boolean"},
+            },
+            "additionalProperties": False,
+        },
+    }
+
+
+def _candidate_device_schema() -> dict[str, Any]:
+    return {
+        "type": "array",
+        "items": {"type": "string"},
+    }
 
 
 class PacketTracerTools:
@@ -172,6 +218,21 @@ class PacketTracerTools:
                 },
                 handler=self._build_simple_feature_demo,
             ),
+            "pt_build_topology_from_spec": ToolDefinition(
+                name="pt_build_topology_from_spec",
+                description="Build an arbitrary topology package from declarative areas/devices/links/role templates and optionally execute it.",
+                input_schema={
+                    "type": "object",
+                    "properties": {
+                        "spec": {"type": "object"},
+                        "execute": {"type": "boolean"},
+                        "clear_workspace_first": {"type": "boolean"},
+                    },
+                    "required": ["spec"],
+                    "additionalProperties": False,
+                },
+                handler=self._build_topology_from_spec,
+            ),
             "create_simple_feature_demo_topology": ToolDefinition(
                 name="create_simple_feature_demo_topology",
                 description="Build the compact feature-demo topology, then attempt server, wireless, IoT, and canvas automation.",
@@ -290,24 +351,31 @@ class PacketTracerTools:
                         "device_name": {"type": "string"},
                         "x": {"type": "number"},
                         "y": {"type": "number"},
-                        "physical_modules": {
-                            "type": "array",
-                            "items": {
-                                "type": "object",
-                                "properties": {
-                                    "module_id": {"type": "string"},
-                                    "slot_index": {"type": "integer"},
-                                    "remove_existing": {"type": "boolean"},
-                                },
-                                "required": ["module_id", "slot_index"],
-                                "additionalProperties": False,
-                            },
-                        },
+                        "available_module_ids": {"type": "array", "items": {"type": "string"}},
+                        "physical_modules": _module_plan_array_schema(),
+                        "module_requirements": _module_requirements_array_schema(),
                     },
                     "required": ["device_model", "device_name", "x", "y"],
                     "additionalProperties": False,
                 },
                 handler=self._add_device,
+            ),
+            "pt_add_candidate_device": ToolDefinition(
+                name="pt_add_candidate_device",
+                description="Add one non-catalog or candidate Packet Tracer device by trying model/type-code combinations.",
+                input_schema={
+                    "type": "object",
+                    "properties": {
+                        "device_name": {"type": "string"},
+                        "x": {"type": "number"},
+                        "y": {"type": "number"},
+                        "candidate_models": _candidate_device_schema(),
+                        "candidate_type_codes": {"type": "array", "items": {"type": "integer"}},
+                    },
+                    "required": ["device_name", "x", "y", "candidate_models", "candidate_type_codes"],
+                    "additionalProperties": False,
+                },
+                handler=self._add_candidate_device,
             ),
             "pt_connect_devices": ToolDefinition(
                 name="pt_connect_devices",
@@ -328,6 +396,24 @@ class PacketTracerTools:
                     "additionalProperties": False,
                 },
                 handler=self._connect_devices,
+            ),
+            "pt_connect_candidate_devices": ToolDefinition(
+                name="pt_connect_candidate_devices",
+                description="Connect two existing devices through explicit port names when one or both are candidate devices.",
+                input_schema={
+                    "type": "object",
+                    "properties": {
+                        "left_device": {"type": "string"},
+                        "left_port": {"type": "string"},
+                        "right_device": {"type": "string"},
+                        "right_port": {"type": "string"},
+                        "cable_type": {"type": "string"},
+                        "auto_activate": {"type": "boolean"},
+                    },
+                    "required": ["left_device", "left_port", "right_device", "right_port", "cable_type"],
+                    "additionalProperties": False,
+                },
+                handler=self._connect_candidate_devices,
             ),
             "pt_send_cli_commands": ToolDefinition(
                 name="pt_send_cli_commands",
@@ -353,24 +439,83 @@ class PacketTracerTools:
                     "properties": {
                         "device_name": {"type": "string"},
                         "device_model": {"type": "string"},
-                        "physical_modules": {
-                            "type": "array",
-                            "items": {
-                                "type": "object",
-                                "properties": {
-                                    "module_id": {"type": "string"},
-                                    "slot_index": {"type": "integer"},
-                                    "remove_existing": {"type": "boolean"},
-                                },
-                                "required": ["module_id", "slot_index"],
-                                "additionalProperties": False,
-                            },
-                        },
+                        "available_module_ids": {"type": "array", "items": {"type": "string"}},
+                        "physical_modules": _module_plan_array_schema(),
+                        "module_requirements": _module_requirements_array_schema(),
                     },
-                    "required": ["device_name", "device_model", "physical_modules"],
+                    "required": ["device_name", "device_model"],
                     "additionalProperties": False,
                 },
                 handler=self._prepare_device_modules,
+            ),
+            "pt_plan_device_modules": ToolDefinition(
+                name="pt_plan_device_modules",
+                description="Resolve explicit or requirement-based physical modules for a validated device model and return effective ports.",
+                input_schema={
+                    "type": "object",
+                    "properties": {
+                        "device_model": {"type": "string"},
+                        "available_module_ids": {"type": "array", "items": {"type": "string"}},
+                        "physical_modules": _module_plan_array_schema(),
+                        "module_requirements": _module_requirements_array_schema(),
+                    },
+                    "required": ["device_model"],
+                    "additionalProperties": False,
+                },
+                handler=self._plan_device_modules,
+            ),
+            "pt_configure_iot_server": ToolDefinition(
+                name="pt_configure_iot_server",
+                description="Create or configure an IoT-capable server and attempt to enable remote IoT registration users.",
+                input_schema={
+                    "type": "object",
+                    "properties": {
+                        "device_name": {"type": "string"},
+                        "device_model": {"type": "string"},
+                        "x": {"type": "number"},
+                        "y": {"type": "number"},
+                        "create_if_missing": {"type": "boolean"},
+                        "dhcp": {"type": "boolean"},
+                        "ip_address": {"type": "string"},
+                        "subnet_mask": {"type": "string"},
+                        "default_gateway": {"type": "string"},
+                        "dns_server": {"type": "string"},
+                        "device_service_name": {"type": "string"},
+                        "registration_server": {"type": "string"},
+                        "registration_ip": {"type": "string"},
+                        "account_username": {"type": "string"},
+                        "account_password": {"type": "string"},
+                    },
+                    "required": ["device_name"],
+                    "additionalProperties": False,
+                },
+                handler=self._configure_iot_server,
+            ),
+            "pt_configure_iot_device": ToolDefinition(
+                name="pt_configure_iot_device",
+                description="Configure an existing IoT endpoint: DHCP/static addressing, wireless join, and remote IoT registration hints.",
+                input_schema={
+                    "type": "object",
+                    "properties": {
+                        "device_name": {"type": "string"},
+                        "interface_name": {"type": "string"},
+                        "dhcp": {"type": "boolean"},
+                        "ip_address": {"type": "string"},
+                        "subnet_mask": {"type": "string"},
+                        "default_gateway": {"type": "string"},
+                        "dns_server": {"type": "string"},
+                        "preferred_ssid": {"type": "string"},
+                        "wireless_password": {"type": "string"},
+                        "registration_mode": {"type": "string", "enum": ["none", "home_gateway", "remote_server"]},
+                        "registration_server": {"type": "string"},
+                        "registration_ip": {"type": "string"},
+                        "registration_username": {"type": "string"},
+                        "registration_password": {"type": "string"},
+                    },
+                    "required": ["device_name"],
+                    "additionalProperties": False,
+                },
+                handler=self._configure_iot_device,
             ),
             "pt_configure_pc_ip": ToolDefinition(
                 name="pt_configure_pc_ip",
@@ -668,7 +813,7 @@ class PacketTracerTools:
         if bool(arguments.get("clear_workspace_first", False)):
             self._clear_workspace({})
 
-        execution_results = self._execute_neocampus_runtime_steps(package["runtime_operations"])
+        execution_results = self._execute_runtime_steps(package["runtime_operations"])
         topology = self._queue_operation("get_topology", {})
         return ok(
             "Simple feature demo supported runtime steps executed",
@@ -677,13 +822,55 @@ class PacketTracerTools:
             bridge=self._bridge_metadata(),
         )
 
-    def _execute_neocampus_runtime_steps(self, runtime_operations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    def _build_topology_from_spec(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        package = build_topology_package_from_spec(arguments["spec"], self.validator)
+        if not bool(arguments.get("execute", False)):
+            return ok(
+                "Topology package generated from declarative spec",
+                data=package,
+                connected=self.bridge_state.status()["connected"],
+                bridge=self._bridge_metadata(),
+            )
+        if bool(arguments.get("clear_workspace_first", False)):
+            self._clear_workspace({})
+        profile = package["runtime_profile"]
+        execution_results = self._execute_runtime_steps(package["runtime_operations"])
+        operation_results: dict[str, Any] = {
+            "base_runtime": {"success": True, "executed_steps": execution_results},
+        }
+        if profile.get("servers"):
+            operation_results["server_services"] = self._queue_operation("configure_server_services", {"profile": profile}, timeout_seconds=180.0)
+        if profile.get("wireless", {}).get("access_points") or profile.get("wireless", {}).get("clients"):
+            operation_results["wireless"] = self._queue_operation("configure_wireless", {"profile": profile}, timeout_seconds=180.0)
+        if profile.get("iot_devices"):
+            operation_results["iot_devices"] = self._queue_operation("create_iot_devices", {"profile": profile}, timeout_seconds=180.0)
+            if profile.get("servers", {}).get("iot"):
+                operation_results["iot_registration"] = self._queue_operation("register_iot_devices", {"profile": profile}, timeout_seconds=180.0)
+        if profile.get("canvas", {}).get("areas"):
+            operation_results["canvas_rectangles"] = self._queue_operation("create_canvas_rectangles", {"profile": profile}, timeout_seconds=120.0)
+            operation_results["canvas_notes"] = self._queue_operation("create_canvas_notes", {"profile": profile}, timeout_seconds=120.0)
+        topology = self._queue_operation("get_topology", {})
+        return ok(
+            "Topology spec executed",
+            data={
+                "package": package,
+                "operation_results": operation_results,
+                "topology": topology,
+            },
+            connected=True,
+            bridge=self._bridge_metadata(),
+        )
+
+    def _execute_runtime_steps(self, runtime_operations: list[dict[str, Any]]) -> list[dict[str, Any]]:
         execution_results: list[dict[str, Any]] = []
         for step in runtime_operations:
             kind = step["kind"]
             args = step["arguments"]
             if kind == "add_device":
                 execution_results.append({"kind": kind, "device": args["device_name"], "result": self._add_device(args)})
+                continue
+            if kind == "add_candidate_device":
+                execution_results.append({"kind": kind, "device": args["device_name"], "result": self._add_candidate_device(args)})
                 continue
             if kind == "connect_devices":
                 execution_results.append({
@@ -693,14 +880,25 @@ class PacketTracerTools:
                     "result": self._connect_devices(args),
                 })
                 continue
+            if kind == "connect_candidate_devices":
+                execution_results.append({
+                    "kind": kind,
+                    "left_device": args["left_device"],
+                    "right_device": args["right_device"],
+                    "result": self._connect_candidate_devices(args),
+                })
+                continue
             if kind == "send_cli_commands":
                 execution_results.append({"kind": kind, "device": args["device"], "result": self._send_cli_commands(args)})
                 continue
             if kind == "configure_pc_ip":
                 execution_results.append({"kind": kind, "device": args["device_name"], "result": self._configure_pc_ip(args)})
                 continue
-            raise ValidationError("unsupported_neocampus_step", f"Unsupported NeoCampus runtime step: {kind}")
+            raise ValidationError("unsupported_runtime_step", f"Unsupported generated runtime step: {kind}")
         return execution_results
+
+    def _execute_neocampus_runtime_steps(self, runtime_operations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return self._execute_runtime_steps(runtime_operations)
 
     def _neocampus_package(self) -> dict[str, Any]:
         return build_neocampus_university_package()
@@ -892,7 +1090,7 @@ class PacketTracerTools:
         topology = self._get_topology_snapshot()
         self.validator.ensure_device_name_available(device_name, topology)
         meta = self.validator.get_device_meta(model)
-        module_plan = self.validator.validate_module_plan(model, arguments.get("physical_modules"))
+        module_profile = self._resolve_module_profile(model, arguments)
         result = self._queue_operation(
             "add_device",
             {
@@ -901,11 +1099,45 @@ class PacketTracerTools:
                 "x": x,
                 "y": y,
                 "device_type_code": meta["device_type_code"],
-                "physical_modules": module_plan,
+                "physical_modules": module_profile["physical_modules"],
             },
             timeout_seconds=120.0,
         )
-        return ok("Device added", data=result, connected=True, bridge=self._bridge_metadata())
+        return ok(
+            "Device added",
+            data={
+                **result,
+                "module_plan": module_profile["physical_modules"],
+                "selected_module_ids": module_profile["selected_module_ids"],
+                "primary_port": module_profile["primary_port"],
+                "effective_ports": module_profile["port_names"],
+            },
+            connected=True,
+            bridge=self._bridge_metadata(),
+        )
+
+    def _add_candidate_device(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        device_name = self.validator.validate_device_name(str(arguments["device_name"]))
+        x = self.validator.validate_device_position(arguments["x"], "x")
+        y = self.validator.validate_device_position(arguments["y"], "y")
+        candidate_models = [str(item).strip() for item in arguments.get("candidate_models", []) if str(item).strip()]
+        candidate_type_codes = [int(item) for item in arguments.get("candidate_type_codes", [])]
+        if not candidate_models or not candidate_type_codes:
+            raise ValidationError("invalid_candidate_device", "Candidate devices require candidate_models and candidate_type_codes")
+        topology = self._get_topology_snapshot()
+        self.validator.ensure_device_name_available(device_name, topology)
+        result = self._queue_operation(
+            "add_candidate_device",
+            {
+                "device_name": device_name,
+                "x": x,
+                "y": y,
+                "candidate_models": candidate_models,
+                "candidate_type_codes": candidate_type_codes,
+            },
+            timeout_seconds=120.0,
+        )
+        return ok("Candidate device added", data=result, connected=True, bridge=self._bridge_metadata())
 
     def _connect_devices(self, arguments: dict[str, Any]) -> dict[str, Any]:
         left_model = self.validator.resolve_model(str(arguments["left_model"]))
@@ -937,6 +1169,148 @@ class PacketTracerTools:
             timeout_seconds=120.0,
         )
         return ok("Devices connected", data=result, connected=True, bridge=self._bridge_metadata())
+
+    def _connect_candidate_devices(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        topology = self._get_topology_snapshot()
+        left_device_name = self.validator.validate_device_name(str(arguments["left_device"]))
+        right_device_name = self.validator.validate_device_name(str(arguments["right_device"]))
+        self.validator.ensure_device_name_present_once(left_device_name, topology)
+        self.validator.ensure_device_name_present_once(right_device_name, topology)
+        left_port = str(arguments["left_port"]).strip()
+        right_port = str(arguments["right_port"]).strip()
+        if not left_port or not right_port:
+            raise ValidationError("invalid_candidate_link_port", "Candidate-device links require explicit non-empty port names")
+        cable_type = self.validator.validate_cable(str(arguments["cable_type"]))
+        result = self._queue_operation(
+            "connect_devices",
+            {
+                "left_device": left_device_name,
+                "left_port": left_port,
+                "left_supports_cli": False,
+                "right_device": right_device_name,
+                "right_port": right_port,
+                "right_supports_cli": False,
+                "cable_type": cable_type,
+                "auto_activate": bool(arguments.get("auto_activate", False)),
+            },
+            timeout_seconds=120.0,
+        )
+        return ok("Candidate devices connected", data=result, connected=True, bridge=self._bridge_metadata())
+
+    def _configure_iot_server(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        device_name = self.validator.validate_device_name(str(arguments["device_name"]))
+        model = self.validator.resolve_model(str(arguments.get("device_model") or "Server-PT"))
+        topology = self._get_topology_snapshot()
+        existing_device = None
+        try:
+            existing_device = self.validator.ensure_device_name_present_once(device_name, topology)
+        except ValidationError as exc:
+            if exc.code != "device_not_found":
+                raise
+        create_result = None
+        if existing_device is None:
+            if not bool(arguments.get("create_if_missing", True)):
+                raise ValidationError("device_not_found", f"Device not found: {device_name}", {"device_name": device_name})
+            if "x" not in arguments or "y" not in arguments:
+                raise ValidationError("missing_coordinates", "Creating an IoT server requires x and y coordinates")
+            create_result = self._add_device(
+                {
+                    "device_model": model,
+                    "device_name": device_name,
+                    "x": arguments["x"],
+                    "y": arguments["y"],
+                }
+            )
+        ip_payload = self._build_endpoint_ip_payload(arguments, default_port="FastEthernet0")
+        addressing_result = None
+        if ip_payload is not None:
+            addressing_result = self._queue_operation("configure_endpoint_ip", ip_payload, timeout_seconds=120.0)
+        server_spec = {
+            "device_name": device_name,
+            "device_service_name": str(arguments.get("device_service_name") or device_name).strip(),
+            "registration_server": str(arguments.get("registration_server") or "").strip(),
+            "registration_ip": str(arguments.get("registration_ip") or "").strip(),
+            "account": {
+                "username": str(arguments.get("account_username") or "").strip(),
+                "password": str(arguments.get("account_password") or "").strip(),
+            },
+        }
+        if server_spec["registration_ip"]:
+            server_spec["registration_ip"] = validate_ipv4(server_spec["registration_ip"], "registration_ip")
+        server_result = self._queue_operation("configure_iot_server", server_spec, timeout_seconds=180.0)
+        return ok(
+            "IoT server configured",
+            data={
+                "create_result": create_result,
+                "addressing_result": addressing_result,
+                "iot_server_result": server_result,
+            },
+            connected=True,
+            bridge=self._bridge_metadata(),
+        )
+
+    def _configure_iot_device(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        device_name = self.validator.validate_device_name(str(arguments["device_name"]))
+        topology = self._get_topology_snapshot()
+        self.validator.ensure_device_name_present_once(device_name, topology)
+        ip_payload = self._build_endpoint_ip_payload(arguments, default_port=str(arguments.get("interface_name") or "Wireless0"))
+        addressing_result = None
+        if ip_payload is not None:
+            addressing_result = self._queue_operation("configure_endpoint_ip", ip_payload, timeout_seconds=120.0)
+        registration_ip = str(arguments.get("registration_ip") or "").strip()
+        registration_server = str(arguments.get("registration_server") or "").strip()
+        iot_result = self._queue_operation(
+            "configure_iot_device",
+            {
+                "device_name": device_name,
+                "interface_name": str(arguments.get("interface_name") or "Wireless0").strip(),
+                "preferred_ssid": str(arguments.get("preferred_ssid") or "").strip(),
+                "wireless_password": str(arguments.get("wireless_password") or "").strip(),
+                "registration_mode": str(arguments.get("registration_mode") or "remote_server").strip().lower(),
+                "registration_server": registration_server,
+                "registration_ip": validate_ipv4(registration_ip, "registration_ip") if registration_ip else None,
+                "registration_username": str(arguments.get("registration_username") or "").strip(),
+                "registration_password": str(arguments.get("registration_password") or "").strip(),
+            },
+            timeout_seconds=180.0,
+        )
+        return ok(
+            "IoT device configured",
+            data={
+                "addressing_result": addressing_result,
+                "iot_device_result": iot_result,
+            },
+            connected=True,
+            bridge=self._bridge_metadata(),
+        )
+
+    def _build_endpoint_ip_payload(self, arguments: dict[str, Any], *, default_port: str) -> dict[str, Any] | None:
+        dhcp_provided = "dhcp" in arguments
+        static_provided = any(key in arguments for key in ["ip_address", "subnet_mask", "default_gateway", "dns_server"])
+        if not dhcp_provided and not static_provided:
+            return None
+        payload: dict[str, Any] = {
+            "device_name": self.validator.validate_device_name(str(arguments["device_name"])),
+            "port": str(arguments.get("interface_name") or arguments.get("port") or default_port).strip(),
+            "dhcp": bool(arguments.get("dhcp", False)),
+            "ip_address": None,
+            "subnet_mask": None,
+            "default_gateway": None,
+            "dns_server": None,
+        }
+        if payload["dhcp"]:
+            if static_provided:
+                raise ValidationError("invalid_endpoint_config", "DHCP mode cannot be combined with static IP fields")
+            return payload
+        if "ip_address" not in arguments or "subnet_mask" not in arguments:
+            raise ValidationError("invalid_endpoint_config", "Static mode requires ip_address and subnet_mask")
+        payload["ip_address"] = validate_ipv4(str(arguments["ip_address"]), "ip_address")
+        payload["subnet_mask"] = validate_subnet_mask(str(arguments["subnet_mask"]))
+        if arguments.get("default_gateway"):
+            payload["default_gateway"] = validate_ipv4(str(arguments["default_gateway"]), "default_gateway")
+        if arguments.get("dns_server"):
+            payload["dns_server"] = validate_ipv4(str(arguments["dns_server"]), "dns_server")
+        return payload
 
     def _configure_pc_ip(self, arguments: dict[str, Any]) -> dict[str, Any]:
         model = self.validator.resolve_model(str(arguments["device_model"]))
@@ -1038,17 +1412,58 @@ class PacketTracerTools:
     def _prepare_device_modules(self, arguments: dict[str, Any]) -> dict[str, Any]:
         model = self.validator.resolve_model(str(arguments["device_model"]))
         device_name = self.validator.validate_device_name(str(arguments["device_name"]))
-        module_plan = self.validator.validate_module_plan(model, arguments["physical_modules"])
+        module_profile = self._resolve_module_profile(model, arguments)
         result = self._queue_operation(
             "prepare_device_modules",
             {
                 "device_name": device_name,
                 "device_model": model,
-                "physical_modules": module_plan,
+                "physical_modules": module_profile["physical_modules"],
             },
             timeout_seconds=120.0,
         )
-        return ok("Device modules prepared", data=result, connected=True, bridge=self._bridge_metadata())
+        return ok(
+            "Device modules prepared",
+            data={
+                **result,
+                "module_plan": module_profile["physical_modules"],
+                "selected_module_ids": module_profile["selected_module_ids"],
+                "primary_port": module_profile["primary_port"],
+                "effective_ports": module_profile["port_names"],
+            },
+            connected=True,
+            bridge=self._bridge_metadata(),
+        )
+
+    def _plan_device_modules(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        model = self.validator.resolve_model(str(arguments["device_model"]))
+        module_profile = self._resolve_module_profile(model, arguments)
+        return ok(
+            "Device modules planned",
+            data={
+                "device_model": model,
+                "module_plan": module_profile["physical_modules"],
+                "selected_module_ids": module_profile["selected_module_ids"],
+                "selection_mode": module_profile["selection_mode"],
+                "primary_port": module_profile["primary_port"],
+                "effective_ports": module_profile["port_names"],
+            },
+            connected=self.bridge_state.status()["connected"],
+            bridge=self._bridge_metadata(),
+        )
+
+    def _resolve_module_profile(self, model: str, arguments: dict[str, Any]) -> dict[str, Any]:
+        return plan_device_modules(
+            device={
+                "model": model,
+                "physical_modules": arguments.get("physical_modules"),
+                "module_requirements": arguments.get("module_requirements"),
+                "available_module_ids": arguments.get("available_module_ids"),
+            },
+            resolved_model=model,
+            incident_links=[],
+            validator=self.validator,
+        )
 
     def _export_topology(self, _: dict[str, Any]) -> dict[str, Any]:
         topology = self._get_topology({})

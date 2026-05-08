@@ -47,7 +47,25 @@
       "supports_cli": false,
       "ports_catalog": "pc_fast_ethernet",
       "device_type_code": 8,
-      "aliases": ["pc", "desktop"]
+      "aliases": ["pc", "desktop"],
+      "base_ports": ["FastEthernet0"],
+      "supported_modules": [
+        "WMP300N",
+        "PT-HOST-NM-1AM",
+        "PT-HOST-NM-1CFE",
+        "PT-HOST-NM-1CGE",
+        "PT-HOST-NM-1FFE",
+        "PT-HOST-NM-1FFE-SM",
+        "PT-HOST-NM-1FGE",
+        "PT-HOST-NM-1FGE-SM",
+        "PT-HOST-NM-1W",
+        "PT-HOST-NM-1W-A",
+        "PT-HOST-NM-1W-AC",
+        "PT-HOST-NM-3G/4G",
+        "PT-HOST-NM-5G",
+        "PT-HEADPHONE",
+        "PT-MICROPHONE"
+      ]
     },
     "Laptop-PT": {
       "category": "laptop",
@@ -55,7 +73,8 @@
       "supports_cli": false,
       "ports_catalog": "laptop_fast_ethernet",
       "device_type_code": 17,
-      "aliases": ["laptop"]
+      "aliases": ["laptop"],
+      "base_ports": ["FastEthernet0"]
     },
     "Server-PT": {
       "category": "server",
@@ -63,7 +82,8 @@
       "supports_cli": false,
       "ports_catalog": "server_fast_ethernet",
       "device_type_code": 9,
-      "aliases": ["server"]
+      "aliases": ["server"],
+      "base_ports": ["FastEthernet0"]
     }
   }
 }
