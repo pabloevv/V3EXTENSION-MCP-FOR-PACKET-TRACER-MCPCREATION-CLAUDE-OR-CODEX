@@ -264,6 +264,8 @@ def _filter_ports_by_preference(candidate_ports: list[str], preference: Any) -> 
         return [port for port in candidate_ports if "FastEthernet" in port]
     if pref in {"ethernet"}:
         return [port for port in candidate_ports if "Ethernet" in port]
+    if pref in {"wireless", "wifi", "wlan"}:
+        return [port for port in candidate_ports if "Wireless" in port]
     return []
 
 
@@ -278,7 +280,12 @@ def _build_runtime_operations(
     host_operations: list[dict[str, Any]] = []
     for device in devices:
         resolved_model = resolved_models.get(device["name"])
-        if resolved_model:
+        _use_candidate_path = (
+            device.get("candidate_models") and device.get("candidate_type_codes")
+        ) or (
+            resolved_model and validator.get_device_meta(resolved_model).get("category") == "iot"
+        )
+        if resolved_model and not _use_candidate_path:
             operations.append(
                 {
                     "kind": "add_device",
@@ -291,20 +298,23 @@ def _build_runtime_operations(
                     },
                 }
             )
-        else:
-            if device.get("candidate_models") and device.get("candidate_type_codes"):
-                operations.append(
-                    {
-                        "kind": "add_candidate_device",
-                        "arguments": {
-                            "device_name": device["name"],
-                            "x": device["x"],
-                            "y": device["y"],
-                            "candidate_models": list(device["candidate_models"]),
-                            "candidate_type_codes": list(device["candidate_type_codes"]),
-                        },
-                    }
-                )
+        elif _use_candidate_path:
+            candidate_models = list(device["candidate_models"]) if device.get("candidate_models") else [resolved_model]
+            candidate_type_codes = list(device["candidate_type_codes"]) if device.get("candidate_type_codes") else [
+                validator.get_device_meta(resolved_model)["device_type_code"]
+            ]
+            operations.append(
+                {
+                    "kind": "add_candidate_device",
+                    "arguments": {
+                        "device_name": device["name"],
+                        "x": device["x"],
+                        "y": device["y"],
+                        "candidate_models": candidate_models,
+                        "candidate_type_codes": candidate_type_codes,
+                    },
+                }
+            )
         cli_commands = _build_role_template_cli(device, resolved_model, links)
         if cli_commands:
             cli_operations.append(

@@ -13,6 +13,11 @@ DEVICE_TYPE_CODES = {
     "pc": 8,
     "server": 9,
     "laptop": 17,
+    "access_point": 7,
+    "home_gateway": 33,
+    "iot": 28,
+    "tablet": 19,
+    "smartphone": 20,
 }
 
 
@@ -155,7 +160,7 @@ class CatalogValidator:
                 raise ValidationError("invalid_module_plan", "slot_index must be >= 0", {"module_id": module_id, "slot_index": slot_index})
             if slot_index in used_slots:
                 raise ValidationError("duplicate_module_slot", f"Duplicate module slot index: {slot_index}", {"slot_index": slot_index})
-            if allowed_modules is not None and module_id not in allowed_modules:
+            if module_id not in {"remove_only", "none"} and allowed_modules is not None and module_id not in allowed_modules:
                 raise ValidationError(
                     "unsupported_module",
                     f"Module {module_id} is not allowed for model {model}",

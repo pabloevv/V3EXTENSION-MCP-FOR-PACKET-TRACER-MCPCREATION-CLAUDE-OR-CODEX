@@ -15,6 +15,9 @@
     },
     "console": {
       "label": "Console"
+    },
+    "wireless": {
+      "label": "Wireless"
     }
   }
 }

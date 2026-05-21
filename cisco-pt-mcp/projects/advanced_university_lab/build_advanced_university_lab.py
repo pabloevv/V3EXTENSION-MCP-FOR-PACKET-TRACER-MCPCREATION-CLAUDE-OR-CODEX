@@ -564,9 +564,9 @@ def build_spec() -> dict[str, Any]:
             "names": ["IOT-FAN-01"],
             "model": "Smart Fan",
             "role_template": "iot_endpoint",
-            "kind": "Smart Fan",
-            "candidate_type_codes": [27, 28, 36, 38],
-            "candidate_models": ["Smart Fan", "Fan"],
+            "kind": "Ceiling Fan",
+            "candidate_type_codes": [28],
+            "candidate_models": ["Ceiling Fan", "Fan", "Smart Fan"],
             "config": {
                 "ip_mode": "dhcp",
                 "preferred_ssid": "UNIVERSITY-IOT",
@@ -584,8 +584,8 @@ def build_spec() -> dict[str, Any]:
             "model": "Smart Light",
             "role_template": "iot_endpoint",
             "kind": "Smart Light",
-            "candidate_type_codes": [27, 28, 36, 38],
-            "candidate_models": ["Smart Light", "Light"],
+            "candidate_type_codes": [28],
+            "candidate_models": ["Light", "Bulb", "Smart Light"],
             "config": {
                 "ip_mode": "dhcp",
                 "preferred_ssid": "UNIVERSITY-IOT",
@@ -603,8 +603,8 @@ def build_spec() -> dict[str, Any]:
             "model": "Smart Door",
             "role_template": "iot_endpoint",
             "kind": "Smart Door",
-            "candidate_type_codes": [27, 28, 36, 38],
-            "candidate_models": ["Smart Door", "Door"],
+            "candidate_type_codes": [28],
+            "candidate_models": ["Door", "Smart Door", "Garage Door"],
             "config": {
                 "ip_mode": "dhcp",
                 "preferred_ssid": "UNIVERSITY-IOT",
@@ -622,8 +622,8 @@ def build_spec() -> dict[str, Any]:
             "model": "Air Conditioner",
             "role_template": "iot_endpoint",
             "kind": "Smart Air Conditioner",
-            "candidate_type_codes": [27, 28, 36, 38],
-            "candidate_models": ["Air Conditioner", "A/C", "AC"],
+            "candidate_type_codes": [28],
+            "candidate_models": ["AC", "Thermostat", "Air Conditioner", "Appliance"],
             "config": {
                 "ip_mode": "dhcp",
                 "preferred_ssid": "UNIVERSITY-IOT",
@@ -638,16 +638,16 @@ def build_spec() -> dict[str, Any]:
     ]
 
     links = [
-        {"topology": "direct", "left_device": "SW-ACADEMIC", "left_port": "GigabitEthernet0/1", "right_device": "SW-CORE", "right_port": "FastEthernet0/1", "link_type": "copper_straight_through"},
-        {"topology": "direct", "left_device": "SW-ADMIN", "left_port": "GigabitEthernet0/1", "right_device": "SW-CORE", "right_port": "FastEthernet0/2", "link_type": "copper_straight_through"},
-        {"topology": "direct", "left_device": "SW-SERVER", "left_port": "GigabitEthernet0/1", "right_device": "SW-CORE", "right_port": "FastEthernet0/3", "link_type": "copper_straight_through"},
-        {"topology": "direct", "left_device": "SW-IOT", "left_port": "GigabitEthernet0/1", "right_device": "SW-CORE", "right_port": "FastEthernet0/4", "link_type": "copper_straight_through"},
+        {"topology": "direct", "left_device": "SW-ACADEMIC", "left_port": "FastEthernet0/23", "right_device": "SW-CORE", "right_port": "FastEthernet0/1", "link_type": "copper_straight_through"},
+        {"topology": "direct", "left_device": "SW-ADMIN", "left_port": "FastEthernet0/23", "right_device": "SW-CORE", "right_port": "FastEthernet0/2", "link_type": "copper_straight_through"},
+        {"topology": "direct", "left_device": "SW-SERVER", "left_port": "FastEthernet0/23", "right_device": "SW-CORE", "right_port": "FastEthernet0/3", "link_type": "copper_straight_through"},
+        {"topology": "direct", "left_device": "SW-IOT", "left_port": "FastEthernet0/23", "right_device": "SW-CORE", "right_port": "FastEthernet0/4", "link_type": "copper_straight_through"},
         {"topology": "direct", "left_device": "R-CORE", "left_port": "GigabitEthernet0/0", "right_device": "SW-CORE", "right_port": "GigabitEthernet0/1", "link_type": "copper_straight_through"},
         {"topology": "direct", "left_device": "R-ACADEMIC", "left_port": "GigabitEthernet0/0", "right_device": "SW-CORE", "right_port": "GigabitEthernet0/2", "link_type": "copper_straight_through"},
         {"topology": "direct", "left_device": "R-ADMIN", "left_port": "GigabitEthernet0/0", "right_device": "SW-CORE", "right_port": "FastEthernet0/24", "link_type": "copper_straight_through"},
-        {"topology": "direct", "left_device": "R-CORE", "left_port": "GigabitEthernet0/1", "right_device": "R-ACADEMIC", "right_port": "GigabitEthernet0/1", "link_type": "copper_crossover"},
-        {"topology": "direct", "left_device": "R-CORE", "left_port": "GigabitEthernet0/2", "right_device": "R-ADMIN", "right_port": "GigabitEthernet0/1", "link_type": "copper_crossover"},
-        {"topology": "direct", "left_device": "R-ACADEMIC", "left_port": "GigabitEthernet0/2", "right_device": "R-ADMIN", "right_port": "GigabitEthernet0/2", "link_type": "copper_crossover"},
+        {"topology": "direct", "left_device": "R-CORE", "left_port": "GigabitEthernet0/1", "right_device": "R-ACADEMIC", "right_port": "GigabitEthernet0/1", "link_type": "copper_straight_through"},
+        {"topology": "direct", "left_device": "R-CORE", "left_port": "GigabitEthernet0/2", "right_device": "R-ADMIN", "right_port": "GigabitEthernet0/1", "link_type": "copper_straight_through"},
+        {"topology": "direct", "left_device": "R-ACADEMIC", "left_port": "GigabitEthernet0/2", "right_device": "R-ADMIN", "right_port": "GigabitEthernet0/2", "link_type": "copper_straight_through"},
         {"topology": "star", "hub": "SW-SERVER", "members": ["DNS-SRV", "DHCP-SRV", "MAIL-SRV", "WEB-SRV", "FTP-SRV", "IOT-SRV"], "left_port_preference": "access", "right_port": "FastEthernet0", "link_type": "copper_straight_through"},
         {"topology": "star", "hub": "SW-ACADEMIC", "members": ["PC-STUDENT-01", "PC-STUDENT-02", "PC-STUDENT-03", "PC-STUDENT-04", "PC-STUDENT-05", "PC-PROF-01", "PC-PROF-02"], "left_port_preference": "access", "right_port": "FastEthernet0", "link_type": "copper_straight_through"},
         {"topology": "star", "hub": "SW-ADMIN", "members": ["PC-ADMIN-01", "PC-ADMIN-02"], "left_port_preference": "access", "right_port": "FastEthernet0", "link_type": "copper_straight_through"},
@@ -935,10 +935,10 @@ def unused_ports(used: set[str], include_gigabit: bool = True) -> list[str]:
 def build_switch_security_configs() -> dict[str, list[str]]:
     return {
         "SW-CORE": build_switch_security("SW-CORE", used={"FastEthernet0/1", "FastEthernet0/2", "FastEthernet0/3", "FastEthernet0/4", "FastEthernet0/20", "FastEthernet0/21", "FastEthernet0/24", "GigabitEthernet0/1", "GigabitEthernet0/2"}, secure_ports=[]),
-        "SW-ACADEMIC": build_switch_security("SW-ACADEMIC", used={"FastEthernet0/1", "FastEthernet0/2", "FastEthernet0/3", "FastEthernet0/4", "FastEthernet0/5", "FastEthernet0/6", "FastEthernet0/7", "FastEthernet0/20", "GigabitEthernet0/1"}, secure_ports=["FastEthernet0/1", "FastEthernet0/2"]),
-        "SW-ADMIN": build_switch_security("SW-ADMIN", used={"FastEthernet0/1", "FastEthernet0/2", "GigabitEthernet0/1"}, secure_ports=["FastEthernet0/1", "FastEthernet0/2"]),
-        "SW-IOT": build_switch_security("SW-IOT", used={"FastEthernet0/20", "GigabitEthernet0/1"}, secure_ports=[]),
-        "SW-SERVER": build_switch_security("SW-SERVER", used={"FastEthernet0/1", "FastEthernet0/2", "FastEthernet0/3", "FastEthernet0/4", "FastEthernet0/5", "FastEthernet0/6", "GigabitEthernet0/1"}, secure_ports=[]),
+        "SW-ACADEMIC": build_switch_security("SW-ACADEMIC", used={"FastEthernet0/1", "FastEthernet0/2", "FastEthernet0/3", "FastEthernet0/4", "FastEthernet0/5", "FastEthernet0/6", "FastEthernet0/7", "FastEthernet0/20", "FastEthernet0/23", "GigabitEthernet0/1", "GigabitEthernet0/2"}, secure_ports=["FastEthernet0/1", "FastEthernet0/2"]),
+        "SW-ADMIN": build_switch_security("SW-ADMIN", used={"FastEthernet0/1", "FastEthernet0/2", "FastEthernet0/23", "GigabitEthernet0/1", "GigabitEthernet0/2"}, secure_ports=["FastEthernet0/1", "FastEthernet0/2"]),
+        "SW-IOT": build_switch_security("SW-IOT", used={"FastEthernet0/20", "FastEthernet0/23", "GigabitEthernet0/1", "GigabitEthernet0/2"}, secure_ports=[]),
+        "SW-SERVER": build_switch_security("SW-SERVER", used={"FastEthernet0/1", "FastEthernet0/2", "FastEthernet0/3", "FastEthernet0/4", "FastEthernet0/5", "FastEthernet0/6", "FastEthernet0/23", "GigabitEthernet0/1", "GigabitEthernet0/2"}, secure_ports=[]),
     }
 
 
@@ -1130,8 +1130,11 @@ def run() -> dict[str, Any]:
         try:
             runtime_results.append({"kind": step["kind"], "result": execute_runtime_step(step, validator)})
         except Exception as exc:  # noqa: BLE001
-            step_device = step.get("arguments", {}).get("device_name")
-            if step["kind"] == "add_candidate_device" and step_device in optional_candidate_devices:
+            step_args = step.get("arguments", {})
+            step_device = step_args.get("device_name") or step_args.get("left_device") or step_args.get("right_device")
+            is_optional = step_device in optional_candidate_devices
+            optional_kinds = {"add_candidate_device", "configure_pc_ip", "connect_devices", "connect_candidate_devices"}
+            if is_optional and step["kind"] in optional_kinds:
                 runtime_results.append({"kind": step["kind"], "device": step_device, "error": str(exc), "continued": True})
                 continue
             raise
@@ -1263,6 +1266,6 @@ if __name__ == "__main__":
     print(json.dumps({
         "spec_name": result["spec_name"],
         "report_path": str(REPORT_PATH),
-        "final_topology": result["final_topology"]["result"]["result"],
+        "final_topology": result["final_topology"]["result"],
         "validation_state": result["validation_state"],
     }, ensure_ascii=True, indent=2))

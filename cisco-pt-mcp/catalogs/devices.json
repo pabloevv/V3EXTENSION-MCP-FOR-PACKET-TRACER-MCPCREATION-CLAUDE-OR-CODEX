@@ -1,6 +1,14 @@
 {
   "schema_version": 1,
   "devices": {
+    "1841": {
+      "category": "router",
+      "packet_tracer_model": "1841",
+      "supports_cli": true,
+      "ports_catalog": "router_1841",
+      "device_type_code": 0,
+      "aliases": ["router1841", "cisco1841", "r1841"]
+    },
     "1941": {
       "category": "router",
       "packet_tracer_model": "1941",
@@ -17,14 +25,6 @@
       "device_type_code": 0,
       "aliases": ["router2901", "cisco2901", "r2901"]
     },
-    "2960-24TT": {
-      "category": "switch",
-      "packet_tracer_model": "2960-24TT",
-      "supports_cli": true,
-      "ports_catalog": "switch_2960_24tt",
-      "device_type_code": 1,
-      "aliases": ["switch2960", "cisco2960", "2960"]
-    },
     "2911": {
       "category": "router",
       "packet_tracer_model": "2911",
@@ -33,6 +33,46 @@
       "device_type_code": 0,
       "aliases": ["router2911", "cisco2911", "r2911"]
     },
+    "ISR4321": {
+      "category": "router",
+      "packet_tracer_model": "ISR4321",
+      "supports_cli": true,
+      "ports_catalog": "router_isr4321",
+      "device_type_code": 0,
+      "aliases": ["4321", "isr4321", "cisco4321", "r4321"]
+    },
+    "ISR4331": {
+      "category": "router",
+      "packet_tracer_model": "ISR4331",
+      "supports_cli": true,
+      "ports_catalog": "router_isr4331",
+      "device_type_code": 0,
+      "aliases": ["4331", "isr4331", "cisco4331", "r4331"]
+    },
+    "2950-24": {
+      "category": "switch",
+      "packet_tracer_model": "2950-24",
+      "supports_cli": true,
+      "ports_catalog": "switch_2950_24",
+      "device_type_code": 1,
+      "aliases": ["2950", "switch2950", "cisco2950"]
+    },
+    "2960-24TT": {
+      "category": "switch",
+      "packet_tracer_model": "2960-24TT",
+      "supports_cli": true,
+      "ports_catalog": "switch_2960_24tt",
+      "device_type_code": 1,
+      "aliases": ["switch2960", "cisco2960", "2960"]
+    },
+    "2960-48TT": {
+      "category": "switch",
+      "packet_tracer_model": "2960-48TT",
+      "supports_cli": true,
+      "ports_catalog": "switch_2960_48tt",
+      "device_type_code": 1,
+      "aliases": ["switch2960-48", "cisco2960-48", "2960-48"]
+    },
     "3560": {
       "category": "multilayer_switch",
       "packet_tracer_model": "3560-24PS",
@@ -40,6 +80,14 @@
       "ports_catalog": "switch_3560_24ps",
       "device_type_code": 16,
       "aliases": ["3560-24PS", "switch3560", "cisco3560"]
+    },
+    "3650": {
+      "category": "multilayer_switch",
+      "packet_tracer_model": "3650-24PS",
+      "supports_cli": true,
+      "ports_catalog": "switch_3650_24ps",
+      "device_type_code": 16,
+      "aliases": ["3650-24PS", "switch3650", "cisco3650"]
     },
     "PC-PT": {
       "category": "pc",
@@ -50,17 +98,17 @@
       "aliases": ["pc", "desktop"],
       "base_ports": ["FastEthernet0"],
       "supported_modules": [
-        "WMP300N",
-        "PT-HOST-NM-1AM",
-        "PT-HOST-NM-1CFE",
         "PT-HOST-NM-1CGE",
+        "PT-HOST-NM-1CFE",
+        "PT-HOST-NM-1W-AC",
+        "PT-HOST-NM-1W",
+        "PT-HOST-NM-1W-A",
+        "WMP300N",
         "PT-HOST-NM-1FFE",
         "PT-HOST-NM-1FFE-SM",
         "PT-HOST-NM-1FGE",
         "PT-HOST-NM-1FGE-SM",
-        "PT-HOST-NM-1W",
-        "PT-HOST-NM-1W-A",
-        "PT-HOST-NM-1W-AC",
+        "PT-HOST-NM-1AM",
         "PT-HOST-NM-3G/4G",
         "PT-HOST-NM-5G",
         "PT-HEADPHONE",
@@ -74,7 +122,24 @@
       "ports_catalog": "laptop_fast_ethernet",
       "device_type_code": 17,
       "aliases": ["laptop"],
-      "base_ports": ["FastEthernet0"]
+      "base_ports": ["FastEthernet0"],
+      "supported_modules": [
+        "PT-HOST-NM-1CGE",
+        "PT-HOST-NM-1CFE",
+        "PT-HOST-NM-1W-AC",
+        "PT-HOST-NM-1W",
+        "PT-HOST-NM-1W-A",
+        "WMP300N",
+        "PT-HOST-NM-1FFE",
+        "PT-HOST-NM-1FFE-SM",
+        "PT-HOST-NM-1FGE",
+        "PT-HOST-NM-1FGE-SM",
+        "PT-HOST-NM-1AM",
+        "PT-HOST-NM-3G/4G",
+        "PT-HOST-NM-5G",
+        "PT-HEADPHONE",
+        "PT-MICROPHONE"
+      ]
     },
     "Server-PT": {
       "category": "server",
@@ -84,6 +149,283 @@
       "device_type_code": 9,
       "aliases": ["server"],
       "base_ports": ["FastEthernet0"]
+    },
+    "AccessPoint-PT": {
+      "category": "access_point",
+      "packet_tracer_model": "AccessPoint-PT",
+      "supports_cli": false,
+      "ports_catalog": "ap_pt",
+      "device_type_code": 7,
+      "aliases": ["ap", "access-point", "accesspoint", "wireless_ap", "wap"]
+    },
+    "HomeGateway-PT": {
+      "category": "home_gateway",
+      "packet_tracer_model": "HomeGateway-PT",
+      "supports_cli": false,
+      "ports_catalog": "home_gateway_pt",
+      "device_type_code": 33,
+      "aliases": ["homegateway", "home-gateway", "wifi-router", "wifirouter", "wireless_router"]
+    },
+    "Tablet-PT": {
+      "category": "tablet",
+      "packet_tracer_model": "Tablet-PT",
+      "supports_cli": false,
+      "ports_catalog": "tablet_pt",
+      "device_type_code": 19,
+      "aliases": ["tablet", "tabletpc", "tablet-pc", "ipad"],
+      "base_ports": ["FastEthernet0", "Wireless0"]
+    },
+    "Smartphone": {
+      "category": "smartphone",
+      "packet_tracer_model": "Smartphone",
+      "supports_cli": false,
+      "ports_catalog": "smartphone",
+      "device_type_code": 20,
+      "aliases": ["smartphone", "phone", "pda", "mobile"],
+      "base_ports": ["Wireless0"]
+    },
+    "AC": {
+      "category": "iot",
+      "packet_tracer_model": "AC",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["airconditioner", "air-conditioner", "ac_iot", "aircon"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Appliance": {
+      "category": "iot",
+      "packet_tracer_model": "Appliance",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["appliance_iot", "smart-appliance"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Battery": {
+      "category": "iot",
+      "packet_tracer_model": "Battery",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["battery_iot", "smartbattery"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Bluetooth Speaker": {
+      "category": "iot",
+      "packet_tracer_model": "Bluetooth Speaker",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["bluetoothspeaker", "btspeaker", "speaker_iot"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Carbon Monoxide Detector": {
+      "category": "iot",
+      "packet_tracer_model": "Carbon Monoxide Detector",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["codetector", "co-detector", "carbon-monoxide", "co_detector"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Ceiling Fan": {
+      "category": "iot",
+      "packet_tracer_model": "Ceiling Fan",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["ceilingfan", "ceiling-fan", "smartfan", "smart-fan", "fan_iot"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Coffee Maker": {
+      "category": "iot",
+      "packet_tracer_model": "Coffee Maker",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["coffeemaker", "coffee-maker"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Door": {
+      "category": "iot",
+      "packet_tracer_model": "Door",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["door_iot", "smart-door", "smartdoor"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Fan": {
+      "category": "iot",
+      "packet_tracer_model": "Fan",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["fan_iot"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Garage Door": {
+      "category": "iot",
+      "packet_tracer_model": "Garage Door",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["garagedoor", "garage-door"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Humidifier": {
+      "category": "iot",
+      "packet_tracer_model": "Humidifier",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["humidifier_iot"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Lawn Sprinkler": {
+      "category": "iot",
+      "packet_tracer_model": "Lawn Sprinkler",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["lawnsprinkler", "lawn-sprinkler", "sprinkler_iot"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Light": {
+      "category": "iot",
+      "packet_tracer_model": "Light",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["light_iot", "smartlight", "smart-light", "bulb"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Motion Detector": {
+      "category": "iot",
+      "packet_tracer_model": "Motion Detector",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["motiondetector", "motion-detector", "motion-sensor", "pir"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Music Player": {
+      "category": "iot",
+      "packet_tracer_model": "Music Player",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["musicplayer", "music-player", "mediaplayer"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Old Car": {
+      "category": "iot",
+      "packet_tracer_model": "Old Car",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["oldcar", "old-car", "car_iot"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "RFID Door": {
+      "category": "iot",
+      "packet_tracer_model": "RFID Door",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["rfiddoor", "rfid-door"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "RFID Reader": {
+      "category": "iot",
+      "packet_tracer_model": "RFID Reader",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["rfidreader", "rfid-reader"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Siren": {
+      "category": "iot",
+      "packet_tracer_model": "Siren",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["siren_iot", "alarm-siren"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Smoke Detector": {
+      "category": "iot",
+      "packet_tracer_model": "Smoke Detector",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["smokedetector", "smoke-detector", "smoke_alarm"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Solar Panel": {
+      "category": "iot",
+      "packet_tracer_model": "Solar Panel",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["solarpanel", "solar-panel"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Temperature Monitor": {
+      "category": "iot",
+      "packet_tracer_model": "Temperature Monitor",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["tempmonitor", "temperature-monitor", "tempsensor", "thermometer"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Thermostat": {
+      "category": "iot",
+      "packet_tracer_model": "Thermostat",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["thermostat_iot", "smart-thermostat"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Water Drain": {
+      "category": "iot",
+      "packet_tracer_model": "Water Drain",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["waterdrain", "water-drain"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Water Level Monitor": {
+      "category": "iot",
+      "packet_tracer_model": "Water Level Monitor",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["waterlevelmonitor", "water-level", "watermonitor"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Webcam": {
+      "category": "iot",
+      "packet_tracer_model": "Webcam",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["webcam_iot", "ipcamera", "ip-camera", "camera"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
+    },
+    "Window": {
+      "category": "iot",
+      "packet_tracer_model": "Window",
+      "supports_cli": false,
+      "ports_catalog": "iot_wireless",
+      "device_type_code": 28,
+      "aliases": ["window_iot", "smart-window"],
+      "base_ports": ["Wireless0", "FastEthernet0"]
     }
   }
 }

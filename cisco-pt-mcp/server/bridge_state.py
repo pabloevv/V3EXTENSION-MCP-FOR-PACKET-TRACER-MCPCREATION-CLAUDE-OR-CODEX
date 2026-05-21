@@ -106,6 +106,20 @@ class BridgeState:
             "last_error": self.last_error,
         }
 
+    def drain_queue(self) -> int:
+        with self._condition:
+            cancelled = 0
+            for op in self._operations:
+                if op.state in ("pending", "running"):
+                    op.state = "error"
+                    op.error = "Manually cancelled via drain"
+                    op.completed_at = datetime.now(UTC).isoformat()
+                    cancelled += 1
+            self._active_operation_id = None
+            self._append_log_locked("WARN", f"Queue drained: {cancelled} operations cancelled")
+            self._condition.notify_all()
+            return cancelled
+
     def enqueue_operation(self, operation: str, payload: dict[str, Any]) -> QueueOperation:
         queue_operation = QueueOperation(
             id=str(uuid.uuid4()),

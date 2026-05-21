@@ -54,6 +54,10 @@ class BridgeHTTPRequestHandler(BaseHTTPRequestHandler):
             self.bridge_state.clear_log()
             self._send_json({"status": "success"})
             return
+        if parsed.path == "/queue/drain":
+            cancelled = self.bridge_state.drain_queue()
+            self._send_json({"status": "success", "cancelled": cancelled})
+            return
         if parsed.path == "/queue/result":
             operation_id = str(body.get("operation_id", ""))
             ok = bool(body.get("ok"))

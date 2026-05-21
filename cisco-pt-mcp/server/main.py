@@ -31,7 +31,15 @@ def main() -> None:
     tools = PacketTracerTools(bridge_state=bridge_state, catalogs=catalogs)
     resources = ResourceRegistry(build_advanced_resources(catalogs))
 
-    http_server = create_http_server(args.host, args.port, bridge_state)
+    try:
+        http_server = create_http_server(args.host, args.port, bridge_state)
+    except OSError as exc:
+        import sys as _sys
+        print(f"WARNING: HTTP bridge could not bind {args.host}:{args.port} — {exc}", file=_sys.stderr)
+        if args.http_only:
+            raise
+        MCPStdioServer(tools, resources=resources).serve_forever()
+        return
     http_thread = threading.Thread(target=http_server.serve_forever, daemon=True, name="http-bridge")
     http_thread.start()
     bridge_state.append_log("OK", "HTTP bridge server started", {"server_url": bridge_state.server_url})

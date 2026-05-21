@@ -4,12 +4,12 @@
   "package_warnings": [],
   "connection": {
     "status": "success",
-    "operation_id": "b402c383-b060-4a27-ae20-4e36bbdd4ac2",
+    "operation_id": "644da898-b597-4aaf-b587-4a4c2fc8121d",
     "result": {
-      "device_count": 31,
-      "visible_device_count": 29,
-      "link_count": 26,
-      "raw_link_count": 29,
+      "device_count": 35,
+      "visible_device_count": 33,
+      "link_count": 2,
+      "raw_link_count": 9,
       "devices": [
         {
           "name": "R-CORE",
@@ -21,16 +21,12 @@
             "Vlan1",
             "GigabitEthernet0/0",
             "GigabitEthernet0/1",
-            "GigabitEthernet0/2",
-            "GigabitEthernet0/0.40",
-            "GigabitEthernet0/0.50",
-            "GigabitEthernet0/0.60",
-            "GigabitEthernet0/0.99"
+            "GigabitEthernet0/2"
           ],
           "is_infrastructure": false
         },
         {
-          "name": "Power Distribution Device7",
+          "name": "Power Distribution Device14",
           "model": "Power Distribution Device",
           "type": 45,
           "x": 3899,
@@ -48,9 +44,7 @@
             "Vlan1",
             "GigabitEthernet0/0",
             "GigabitEthernet0/1",
-            "GigabitEthernet0/2",
-            "GigabitEthernet0/0.10",
-            "GigabitEthernet0/0.20"
+            "GigabitEthernet0/2"
           ],
           "is_infrastructure": false
         },
@@ -64,8 +58,7 @@
             "Vlan1",
             "GigabitEthernet0/0",
             "GigabitEthernet0/1",
-            "GigabitEthernet0/2",
-            "GigabitEthernet0/0.30"
+            "GigabitEthernet0/2"
           ],
           "is_infrastructure": false
         },
@@ -102,8 +95,7 @@
             "FastEthernet0/23",
             "FastEthernet0/24",
             "GigabitEthernet0/1",
-            "GigabitEthernet0/2",
-            "Vlan99"
+            "GigabitEthernet0/2"
           ],
           "is_infrastructure": false
         },
@@ -140,8 +132,7 @@
             "FastEthernet0/23",
             "FastEthernet0/24",
             "GigabitEthernet0/1",
-            "GigabitEthernet0/2",
-            "Vlan99"
+            "GigabitEthernet0/2"
           ],
           "is_infrastructure": false
         },
@@ -178,8 +169,7 @@
             "FastEthernet0/23",
             "FastEthernet0/24",
             "GigabitEthernet0/1",
-            "GigabitEthernet0/2",
-            "Vlan99"
+            "GigabitEthernet0/2"
           ],
           "is_infrastructure": false
         },
@@ -216,8 +206,7 @@
             "FastEthernet0/23",
             "FastEthernet0/24",
             "GigabitEthernet0/1",
-            "GigabitEthernet0/2",
-            "Vlan99"
+            "GigabitEthernet0/2"
           ],
           "is_infrastructure": false
         },
@@ -254,8 +243,7 @@
             "FastEthernet0/23",
             "FastEthernet0/24",
             "GigabitEthernet0/1",
-            "GigabitEthernet0/2",
-            "Vlan99"
+            "GigabitEthernet0/2"
           ],
           "is_infrastructure": false
         },
@@ -347,8 +335,8 @@
           "name": "PC-ADMIN-01",
           "model": "PC-PT",
           "type": 8,
-          "x": 1018,
-          "y": 666,
+          "x": 897,
+          "y": 512,
           "ports": [
             "FastEthernet0",
             "Bluetooth"
@@ -359,8 +347,8 @@
           "name": "PC-ADMIN-02",
           "model": "PC-PT",
           "type": 8,
-          "x": 1058,
-          "y": 436,
+          "x": 997,
+          "y": 512,
           "ports": [
             "FastEthernet0",
             "Bluetooth"
@@ -405,8 +393,8 @@
           "name": "MAIL-SRV",
           "model": "Server-PT",
           "type": 9,
-          "x": 1161,
-          "y": 241,
+          "x": 1092,
+          "y": 114,
           "ports": [
             "FastEthernet0"
           ],
@@ -446,7 +434,7 @@
           "is_infrastructure": false
         },
         {
-          "name": "Power Distribution Device8",
+          "name": "Power Distribution Device15",
           "model": "Power Distribution Device",
           "type": 45,
           "x": 3899,
@@ -513,200 +501,80 @@
             "Bluetooth"
           ],
           "is_infrastructure": false
+        },
+        {
+          "name": "IOT-FAN-01",
+          "model": "Fan",
+          "type": 39,
+          "x": 820,
+          "y": 920,
+          "ports": [
+            "Wireless0",
+            "Bluetooth"
+          ],
+          "is_infrastructure": false
+        },
+        {
+          "name": "IOT-LIGHT-01",
+          "model": "Light",
+          "type": 39,
+          "x": 620,
+          "y": 1040,
+          "ports": [
+            "Wireless0",
+            "Bluetooth"
+          ],
+          "is_infrastructure": false
+        },
+        {
+          "name": "IOT-DOOR-01",
+          "model": "Door",
+          "type": 39,
+          "x": 720,
+          "y": 1040,
+          "ports": [
+            "Wireless0",
+            "Bluetooth"
+          ],
+          "is_infrastructure": false
+        },
+        {
+          "name": "IOT-AC-01",
+          "model": "Air Conditioner",
+          "type": 39,
+          "x": 820,
+          "y": 1040,
+          "ports": [
+            "Wireless0",
+            "Bluetooth"
+          ],
+          "is_infrastructure": false
         }
       ],
       "links": [
         {
           "left_device": "SW-ACADEMIC",
-          "left_port": "GigabitEthernet0/1",
+          "left_port": "FastEthernet0/23",
           "right_device": "SW-CORE",
           "right_port": "FastEthernet0/1",
           "connection_type": 8100
         },
         {
           "left_device": "SW-ADMIN",
-          "left_port": "GigabitEthernet0/1",
+          "left_port": "FastEthernet0/23",
           "right_device": "SW-CORE",
           "right_port": "FastEthernet0/2",
-          "connection_type": 8100
-        },
-        {
-          "left_device": "SW-SERVER",
-          "left_port": "GigabitEthernet0/1",
-          "right_device": "SW-CORE",
-          "right_port": "FastEthernet0/3",
-          "connection_type": 8100
-        },
-        {
-          "left_device": "SW-IOT",
-          "left_port": "GigabitEthernet0/1",
-          "right_device": "SW-CORE",
-          "right_port": "FastEthernet0/4",
-          "connection_type": 8100
-        },
-        {
-          "left_device": "R-CORE",
-          "left_port": "GigabitEthernet0/0",
-          "right_device": "SW-CORE",
-          "right_port": "GigabitEthernet0/1",
-          "connection_type": 8100
-        },
-        {
-          "left_device": "R-ACADEMIC",
-          "left_port": "GigabitEthernet0/0",
-          "right_device": "SW-CORE",
-          "right_port": "GigabitEthernet0/2",
-          "connection_type": 8100
-        },
-        {
-          "left_device": "R-ADMIN",
-          "left_port": "GigabitEthernet0/0",
-          "right_device": "SW-CORE",
-          "right_port": "FastEthernet0/24",
-          "connection_type": 8100
-        },
-        {
-          "left_device": "R-CORE",
-          "left_port": "GigabitEthernet0/1",
-          "right_device": "R-ACADEMIC",
-          "right_port": "GigabitEthernet0/1",
-          "connection_type": 8101
-        },
-        {
-          "left_device": "R-CORE",
-          "left_port": "GigabitEthernet0/2",
-          "right_device": "R-ADMIN",
-          "right_port": "GigabitEthernet0/1",
-          "connection_type": 8101
-        },
-        {
-          "left_device": "R-ACADEMIC",
-          "left_port": "GigabitEthernet0/2",
-          "right_device": "R-ADMIN",
-          "right_port": "GigabitEthernet0/2",
-          "connection_type": 8101
-        },
-        {
-          "left_device": "SW-SERVER",
-          "left_port": "FastEthernet0/1",
-          "right_device": "DNS-SRV",
-          "right_port": "FastEthernet0",
-          "connection_type": 8100
-        },
-        {
-          "left_device": "SW-SERVER",
-          "left_port": "FastEthernet0/2",
-          "right_device": "DHCP-SRV",
-          "right_port": "FastEthernet0",
-          "connection_type": 8100
-        },
-        {
-          "left_device": "SW-SERVER",
-          "left_port": "FastEthernet0/3",
-          "right_device": "MAIL-SRV",
-          "right_port": "FastEthernet0",
-          "connection_type": 8100
-        },
-        {
-          "left_device": "SW-SERVER",
-          "left_port": "FastEthernet0/4",
-          "right_device": "WEB-SRV",
-          "right_port": "FastEthernet0",
-          "connection_type": 8100
-        },
-        {
-          "left_device": "SW-SERVER",
-          "left_port": "FastEthernet0/5",
-          "right_device": "FTP-SRV",
-          "right_port": "FastEthernet0",
-          "connection_type": 8100
-        },
-        {
-          "left_device": "SW-SERVER",
-          "left_port": "FastEthernet0/6",
-          "right_device": "IOT-SRV",
-          "right_port": "FastEthernet0",
-          "connection_type": 8100
-        },
-        {
-          "left_device": "SW-ACADEMIC",
-          "left_port": "FastEthernet0/1",
-          "right_device": "PC-STUDENT-01",
-          "right_port": "FastEthernet0",
-          "connection_type": 8100
-        },
-        {
-          "left_device": "SW-ACADEMIC",
-          "left_port": "FastEthernet0/2",
-          "right_device": "PC-STUDENT-02",
-          "right_port": "FastEthernet0",
-          "connection_type": 8100
-        },
-        {
-          "left_device": "SW-ACADEMIC",
-          "left_port": "FastEthernet0/3",
-          "right_device": "PC-STUDENT-03",
-          "right_port": "FastEthernet0",
-          "connection_type": 8100
-        },
-        {
-          "left_device": "SW-ACADEMIC",
-          "left_port": "FastEthernet0/4",
-          "right_device": "PC-STUDENT-04",
-          "right_port": "FastEthernet0",
-          "connection_type": 8100
-        },
-        {
-          "left_device": "SW-ACADEMIC",
-          "left_port": "FastEthernet0/5",
-          "right_device": "PC-STUDENT-05",
-          "right_port": "FastEthernet0",
-          "connection_type": 8100
-        },
-        {
-          "left_device": "SW-ACADEMIC",
-          "left_port": "FastEthernet0/6",
-          "right_device": "PC-PROF-01",
-          "right_port": "FastEthernet0",
-          "connection_type": 8100
-        },
-        {
-          "left_device": "SW-ACADEMIC",
-          "left_port": "FastEthernet0/7",
-          "right_device": "PC-PROF-02",
-          "right_port": "FastEthernet0",
-          "connection_type": 8100
-        },
-        {
-          "left_device": "SW-ADMIN",
-          "left_port": "FastEthernet0/1",
-          "right_device": "PC-ADMIN-01",
-          "right_port": "FastEthernet0",
-          "connection_type": 8100
-        },
-        {
-          "left_device": "SW-ADMIN",
-          "left_port": "FastEthernet0/2",
-          "right_device": "PC-ADMIN-02",
-          "right_port": "FastEthernet0",
-          "connection_type": 8100
-        },
-        {
-          "left_device": "SW-CORE",
-          "left_port": "FastEthernet0/21",
-          "right_device": "PC-TEST-01",
-          "right_port": "FastEthernet0",
           "connection_type": 8100
         }
       ],
       "hidden_devices": [
         {
-          "name": "Power Distribution Device7",
+          "name": "Power Distribution Device14",
           "model": "Power Distribution Device",
           "type": 45
         },
         {
-          "name": "Power Distribution Device8",
+          "name": "Power Distribution Device15",
           "model": "Power Distribution Device",
           "type": 45
         }
@@ -715,11 +583,11 @@
   },
   "clear_workspace": {
     "status": "success",
-    "operation_id": "7b5a6288-28cc-4b01-b880-74174f594b51",
+    "operation_id": "59888eeb-6478-416f-941a-cf9f1ef16bad",
     "result": {
       "removed_devices": [
         "R-CORE",
-        "Power Distribution Device7",
+        "Power Distribution Device14",
         "R-ACADEMIC",
         "R-ADMIN",
         "SW-CORE",
@@ -743,14 +611,18 @@
         "WEB-SRV",
         "FTP-SRV",
         "IOT-SRV",
-        "Power Distribution Device8",
+        "Power Distribution Device15",
         "AP-STUDENT",
         "AP-GUEST",
         "AP-IOT",
         "WIFI-STUDENT-LAP1",
-        "WIFI-GUEST-LAP1"
+        "WIFI-GUEST-LAP1",
+        "IOT-FAN-01",
+        "IOT-LIGHT-01",
+        "IOT-DOOR-01",
+        "IOT-AC-01"
       ],
-      "removed_count": 31,
+      "removed_count": 35,
       "remaining_device_count": 0
     }
   },
@@ -759,10 +631,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "fd829a8d-e8e6-4434-88f9-07738e67d742",
+        "operation_id": "e2f0dc4b-aa30-48cd-8301-21282c2ffd1e",
         "result": {
           "device_name": "R-CORE",
-          "original_name": "Router12",
+          "original_name": "Router24",
           "module_results": []
         }
       }
@@ -771,10 +643,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "99cefbcc-a390-4035-b4bb-94b6433550f7",
+        "operation_id": "cf8e4797-64fc-4ec5-8448-ef16af694d8c",
         "result": {
           "device_name": "R-ACADEMIC",
-          "original_name": "Router13",
+          "original_name": "Router25",
           "module_results": []
         }
       }
@@ -783,10 +655,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "1a29f219-17c3-4eb5-b11b-345e126907e6",
+        "operation_id": "bb3746d3-f72e-4452-a7d4-aa50ed4557a3",
         "result": {
           "device_name": "R-ADMIN",
-          "original_name": "Router14",
+          "original_name": "Router26",
           "module_results": []
         }
       }
@@ -795,10 +667,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "c6095d6a-b577-4391-9461-68386aab890e",
+        "operation_id": "98c8393b-5a02-4e0d-b65e-20d432787930",
         "result": {
           "device_name": "SW-CORE",
-          "original_name": "Switch21",
+          "original_name": "Switch40",
           "module_results": []
         }
       }
@@ -807,10 +679,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "e9d418d3-5d69-4ff0-8680-af907edf1138",
+        "operation_id": "8e749608-d508-4203-be4e-c323516e7974",
         "result": {
           "device_name": "SW-ACADEMIC",
-          "original_name": "Switch22",
+          "original_name": "Switch41",
           "module_results": []
         }
       }
@@ -819,10 +691,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "be43ecc0-dd24-40a8-9ba3-f26c4261d965",
+        "operation_id": "5b5499cd-62d6-4c93-99e5-aeace1dbcbdc",
         "result": {
           "device_name": "SW-ADMIN",
-          "original_name": "Switch23",
+          "original_name": "Switch42",
           "module_results": []
         }
       }
@@ -831,10 +703,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "b5fe6af1-62f5-4f71-bcf1-8dd9790f0188",
+        "operation_id": "4dabefdc-ccff-4102-a066-05800d77c933",
         "result": {
           "device_name": "SW-IOT",
-          "original_name": "Switch24",
+          "original_name": "Switch43",
           "module_results": []
         }
       }
@@ -843,10 +715,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "a348ae03-5461-4264-9af9-ad2c8470e03e",
+        "operation_id": "a9048068-edb5-4e7b-8622-bcd7ac7450cd",
         "result": {
           "device_name": "SW-SERVER",
-          "original_name": "Switch25",
+          "original_name": "Switch44",
           "module_results": []
         }
       }
@@ -855,10 +727,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "ab7a134f-4d4c-4c4d-afc9-85fecc2a053b",
+        "operation_id": "8e400c3e-5c73-4ef8-97b5-adbc8ffba11a",
         "result": {
           "device_name": "PC-STUDENT-01",
-          "original_name": "PC41",
+          "original_name": "PC81",
           "module_results": []
         }
       }
@@ -867,10 +739,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "c2920aa1-ae41-4a03-9438-514d57e5ab4f",
+        "operation_id": "635d9337-4a8f-4e8e-bf3d-5fc3076d98ad",
         "result": {
           "device_name": "PC-STUDENT-02",
-          "original_name": "PC42",
+          "original_name": "PC82",
           "module_results": []
         }
       }
@@ -879,10 +751,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "5bda8dd6-8057-4c24-91b9-d7f2cdfc9820",
+        "operation_id": "72328ec8-c5ff-4cfd-958b-f01d6887b7ff",
         "result": {
           "device_name": "PC-STUDENT-03",
-          "original_name": "PC43",
+          "original_name": "PC83",
           "module_results": []
         }
       }
@@ -891,10 +763,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "78512640-d45c-4e9a-bc5c-1d79446048dd",
+        "operation_id": "92a9bf67-d798-4063-97f3-a90c2b79bd11",
         "result": {
           "device_name": "PC-STUDENT-04",
-          "original_name": "PC44",
+          "original_name": "PC84",
           "module_results": []
         }
       }
@@ -903,10 +775,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "5f7bff3f-0bd1-48f9-ac65-1745a7bcbb28",
+        "operation_id": "d741f498-ade3-4058-9c04-c247fce9e4b6",
         "result": {
           "device_name": "PC-STUDENT-05",
-          "original_name": "PC45",
+          "original_name": "PC85",
           "module_results": []
         }
       }
@@ -915,10 +787,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "5cbb0397-b583-4c9e-b2c0-b4f3f79da787",
+        "operation_id": "945a2c13-3882-4ea9-972c-3d2873bffe33",
         "result": {
           "device_name": "PC-PROF-01",
-          "original_name": "PC46",
+          "original_name": "PC86",
           "module_results": []
         }
       }
@@ -927,10 +799,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "caeb839e-2461-40a1-9acf-38eff147c2ae",
+        "operation_id": "56d9cb9c-2e90-44b8-a5c3-86ea1dde31c3",
         "result": {
           "device_name": "PC-PROF-02",
-          "original_name": "PC47",
+          "original_name": "PC87",
           "module_results": []
         }
       }
@@ -939,10 +811,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "b79037a3-3fd9-4f5c-aabc-8e7db16bde5a",
+        "operation_id": "b5883a87-0ce9-4f94-bf2f-c85cbdea6150",
         "result": {
           "device_name": "PC-ADMIN-01",
-          "original_name": "PC48",
+          "original_name": "PC88",
           "module_results": []
         }
       }
@@ -951,10 +823,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "91c9ad84-ae78-43d7-9ff6-eb6b7f0a981b",
+        "operation_id": "605f164c-a7b2-43b7-90f1-e6e5a6f561aa",
         "result": {
           "device_name": "PC-ADMIN-02",
-          "original_name": "PC49",
+          "original_name": "PC89",
           "module_results": []
         }
       }
@@ -963,10 +835,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "769fcd07-2077-4ba1-8178-1a99fca359fb",
+        "operation_id": "1106e6fc-d5ca-4167-81eb-fbf906613b99",
         "result": {
           "device_name": "PC-TEST-01",
-          "original_name": "PC50",
+          "original_name": "PC90",
           "module_results": []
         }
       }
@@ -975,10 +847,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "5778177f-7e39-4b9b-9b02-6756ba0f2e81",
+        "operation_id": "bc04c83b-2db5-4cce-b9b2-ea98e4fdd966",
         "result": {
           "device_name": "DNS-SRV",
-          "original_name": "Server25",
+          "original_name": "Server48",
           "module_results": []
         }
       }
@@ -987,10 +859,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "1f4534a7-b480-4fad-af95-b0fe4764cd18",
+        "operation_id": "8a5905c6-c443-4d68-9e53-4b4d521f37c3",
         "result": {
           "device_name": "DHCP-SRV",
-          "original_name": "Server26",
+          "original_name": "Server49",
           "module_results": []
         }
       }
@@ -999,10 +871,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "5a231c74-0da4-49d1-afd4-28fb996a7c54",
+        "operation_id": "b9d0c9e4-8c79-42a1-8795-36a86cc4a256",
         "result": {
           "device_name": "MAIL-SRV",
-          "original_name": "Server27",
+          "original_name": "Server50",
           "module_results": []
         }
       }
@@ -1011,10 +883,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "31f80184-8d32-48bb-ab4d-818f8731fd04",
+        "operation_id": "9c133789-83e5-4702-a3ba-f5b3c43b4db0",
         "result": {
           "device_name": "WEB-SRV",
-          "original_name": "Server28",
+          "original_name": "Server51",
           "module_results": []
         }
       }
@@ -1023,10 +895,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "be494762-cd3e-4cc1-a951-0bacc1cfae24",
+        "operation_id": "231b2535-de6a-474c-9821-fc4827211ce5",
         "result": {
           "device_name": "FTP-SRV",
-          "original_name": "Server29",
+          "original_name": "Server52",
           "module_results": []
         }
       }
@@ -1035,10 +907,10 @@
       "kind": "add_device",
       "result": {
         "status": "success",
-        "operation_id": "169489c4-a5ee-4ae8-9689-fa03408f99aa",
+        "operation_id": "3b39681e-b5ab-43b2-99aa-03ff3ff2c130",
         "result": {
           "device_name": "IOT-SRV",
-          "original_name": "Server30",
+          "original_name": "Server53",
           "module_results": []
         }
       }
@@ -1047,7 +919,7 @@
       "kind": "add_candidate_device",
       "result": {
         "status": "success",
-        "operation_id": "9b8c9180-12a3-440e-afb3-11b48079738f",
+        "operation_id": "9032d4e6-87eb-46a4-b636-e8a95710bb4e",
         "result": {
           "device_name": "AP-STUDENT",
           "created": true
@@ -1058,7 +930,7 @@
       "kind": "add_candidate_device",
       "result": {
         "status": "success",
-        "operation_id": "dafc211f-7d2c-4406-8b89-ab0e934d52fa",
+        "operation_id": "6f95f40d-440b-4cca-922f-cab14fd56f63",
         "result": {
           "device_name": "AP-GUEST",
           "created": true
@@ -1069,7 +941,7 @@
       "kind": "add_candidate_device",
       "result": {
         "status": "success",
-        "operation_id": "bdea5319-d59b-44e0-838b-984e39a6aa64",
+        "operation_id": "8fa0f683-8772-4bd9-bce7-5a324c0c1dfd",
         "result": {
           "device_name": "AP-IOT",
           "created": true
@@ -1080,7 +952,7 @@
       "kind": "add_candidate_device",
       "result": {
         "status": "success",
-        "operation_id": "a1e9f682-944e-4bb3-bd62-6b036fcd6e75",
+        "operation_id": "251405b2-1797-41d9-8143-d15b4abcf797",
         "result": {
           "device_name": "WIFI-STUDENT-LAP1",
           "created": true
@@ -1091,7 +963,7 @@
       "kind": "add_candidate_device",
       "result": {
         "status": "success",
-        "operation_id": "ec3e5f96-69c6-4f3e-8480-4ad76f43a66c",
+        "operation_id": "4bc8b44c-96fa-44e9-83fc-77b12daf9546",
         "result": {
           "device_name": "WIFI-GUEST-LAP1",
           "created": true
@@ -1126,18 +998,18 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "ec0dd711-8674-4a7b-9939-3afe77ff8929",
+        "operation_id": "1302fdd8-a216-43eb-9bc6-cae7dc18abff",
         "result": {
           "linked": true,
           "left_device": "SW-ACADEMIC",
-          "left_port": "GigabitEthernet0/1",
+          "left_port": "FastEthernet0/23",
           "right_device": "SW-CORE",
           "right_port": "FastEthernet0/1",
           "cable_type": "copper_straight_through",
           "activation_logs": [
             {
               "device_name": "SW-ACADEMIC",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
               "command": "end",
               "mode": "",
@@ -1148,7 +1020,7 @@
             },
             {
               "device_name": "SW-ACADEMIC",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
               "command": "enable",
               "mode": "user",
@@ -1159,7 +1031,7 @@
             },
             {
               "device_name": "SW-ACADEMIC",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
               "command": "configure terminal",
               "mode": "enable",
@@ -1170,9 +1042,9 @@
             },
             {
               "device_name": "SW-ACADEMIC",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
-              "command": "interface GigabitEthernet0/1",
+              "command": "interface FastEthernet0/23",
               "mode": "config",
               "response": {
                 "first": 2,
@@ -1181,7 +1053,7 @@
             },
             {
               "device_name": "SW-ACADEMIC",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
               "command": "no shutdown",
               "mode": "config-if",
@@ -1192,7 +1064,7 @@
             },
             {
               "device_name": "SW-ACADEMIC",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
               "command": "end",
               "mode": "",
@@ -1275,18 +1147,18 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "604d1036-0bc1-44fd-85d0-9d5316979a6a",
+        "operation_id": "29cad44b-cd93-4363-b734-b245a754b7da",
         "result": {
           "linked": true,
           "left_device": "SW-ADMIN",
-          "left_port": "GigabitEthernet0/1",
+          "left_port": "FastEthernet0/23",
           "right_device": "SW-CORE",
           "right_port": "FastEthernet0/2",
           "cable_type": "copper_straight_through",
           "activation_logs": [
             {
               "device_name": "SW-ADMIN",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
               "command": "end",
               "mode": "",
@@ -1297,7 +1169,7 @@
             },
             {
               "device_name": "SW-ADMIN",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
               "command": "enable",
               "mode": "user",
@@ -1308,7 +1180,7 @@
             },
             {
               "device_name": "SW-ADMIN",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
               "command": "configure terminal",
               "mode": "enable",
@@ -1319,9 +1191,9 @@
             },
             {
               "device_name": "SW-ADMIN",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
-              "command": "interface GigabitEthernet0/1",
+              "command": "interface FastEthernet0/23",
               "mode": "config",
               "response": {
                 "first": 2,
@@ -1330,7 +1202,7 @@
             },
             {
               "device_name": "SW-ADMIN",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
               "command": "no shutdown",
               "mode": "config-if",
@@ -1341,7 +1213,7 @@
             },
             {
               "device_name": "SW-ADMIN",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
               "command": "end",
               "mode": "",
@@ -1424,18 +1296,18 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "1a781c8d-a843-4782-b578-686e1e53ef22",
+        "operation_id": "88743d46-32d0-479b-bccd-4d1f62392a60",
         "result": {
           "linked": true,
           "left_device": "SW-SERVER",
-          "left_port": "GigabitEthernet0/1",
+          "left_port": "FastEthernet0/23",
           "right_device": "SW-CORE",
           "right_port": "FastEthernet0/3",
           "cable_type": "copper_straight_through",
           "activation_logs": [
             {
               "device_name": "SW-SERVER",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
               "command": "end",
               "mode": "",
@@ -1446,7 +1318,7 @@
             },
             {
               "device_name": "SW-SERVER",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
               "command": "enable",
               "mode": "user",
@@ -1457,7 +1329,7 @@
             },
             {
               "device_name": "SW-SERVER",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
               "command": "configure terminal",
               "mode": "enable",
@@ -1468,9 +1340,9 @@
             },
             {
               "device_name": "SW-SERVER",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
-              "command": "interface GigabitEthernet0/1",
+              "command": "interface FastEthernet0/23",
               "mode": "config",
               "response": {
                 "first": 2,
@@ -1479,7 +1351,7 @@
             },
             {
               "device_name": "SW-SERVER",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
               "command": "no shutdown",
               "mode": "config-if",
@@ -1490,7 +1362,7 @@
             },
             {
               "device_name": "SW-SERVER",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
               "command": "end",
               "mode": "",
@@ -1573,18 +1445,18 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "814f7455-9f28-41f6-8337-f89a6e84ce39",
+        "operation_id": "8bdfaaab-5a7e-4d23-8aad-57b469db500b",
         "result": {
           "linked": true,
           "left_device": "SW-IOT",
-          "left_port": "GigabitEthernet0/1",
+          "left_port": "FastEthernet0/23",
           "right_device": "SW-CORE",
           "right_port": "FastEthernet0/4",
           "cable_type": "copper_straight_through",
           "activation_logs": [
             {
               "device_name": "SW-IOT",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
               "command": "end",
               "mode": "",
@@ -1595,7 +1467,7 @@
             },
             {
               "device_name": "SW-IOT",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
               "command": "enable",
               "mode": "user",
@@ -1606,7 +1478,7 @@
             },
             {
               "device_name": "SW-IOT",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
               "command": "configure terminal",
               "mode": "enable",
@@ -1617,9 +1489,9 @@
             },
             {
               "device_name": "SW-IOT",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
-              "command": "interface GigabitEthernet0/1",
+              "command": "interface FastEthernet0/23",
               "mode": "config",
               "response": {
                 "first": 2,
@@ -1628,7 +1500,7 @@
             },
             {
               "device_name": "SW-IOT",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
               "command": "no shutdown",
               "mode": "config-if",
@@ -1639,7 +1511,7 @@
             },
             {
               "device_name": "SW-IOT",
-              "port": "GigabitEthernet0/1",
+              "port": "FastEthernet0/23",
               "action": "activate_interface",
               "command": "end",
               "mode": "",
@@ -1722,7 +1594,7 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "7a65c553-764d-4b94-b378-32187c5c7c91",
+        "operation_id": "0c04d110-65fe-4d74-bc22-7bf8c2e57f6f",
         "result": {
           "linked": true,
           "left_device": "R-CORE",
@@ -1871,7 +1743,7 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "c9a4cc37-53d2-4e03-9048-1cc93db738fa",
+        "operation_id": "d877e5ae-7940-418b-a317-34b44309838d",
         "result": {
           "linked": true,
           "left_device": "R-ACADEMIC",
@@ -2020,7 +1892,7 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "c67373ab-8b9e-4e65-a099-dc27c9c5d629",
+        "operation_id": "ff16e60a-43eb-4c1f-b96a-f32deaa8bcee",
         "result": {
           "linked": true,
           "left_device": "R-ADMIN",
@@ -2169,14 +2041,14 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "7a154270-bb7a-4004-8c40-5046e9d85a71",
+        "operation_id": "6599061d-706e-4762-bfe8-8deecd255f5b",
         "result": {
           "linked": true,
           "left_device": "R-CORE",
           "left_port": "GigabitEthernet0/1",
           "right_device": "R-ACADEMIC",
           "right_port": "GigabitEthernet0/1",
-          "cable_type": "copper_crossover",
+          "cable_type": "copper_straight_through",
           "activation_logs": [
             {
               "device_name": "R-CORE",
@@ -2318,14 +2190,14 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "5ee98607-e7f0-4d9c-a266-a625738c3b1b",
+        "operation_id": "afb72e0b-dba1-48a3-9cfd-55e1f44c68ce",
         "result": {
           "linked": true,
           "left_device": "R-CORE",
           "left_port": "GigabitEthernet0/2",
           "right_device": "R-ADMIN",
           "right_port": "GigabitEthernet0/1",
-          "cable_type": "copper_crossover",
+          "cable_type": "copper_straight_through",
           "activation_logs": [
             {
               "device_name": "R-CORE",
@@ -2467,14 +2339,14 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "fa80fa07-49da-4511-b45e-503571571da4",
+        "operation_id": "52b8fbbb-c17f-4f01-afdc-bb363d8d63bd",
         "result": {
           "linked": true,
           "left_device": "R-ACADEMIC",
           "left_port": "GigabitEthernet0/2",
           "right_device": "R-ADMIN",
           "right_port": "GigabitEthernet0/2",
-          "cable_type": "copper_crossover",
+          "cable_type": "copper_straight_through",
           "activation_logs": [
             {
               "device_name": "R-ACADEMIC",
@@ -2616,7 +2488,7 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "1b993e8e-255a-4093-99e5-332ae5f49e9a",
+        "operation_id": "1d8c671c-e0a7-433d-b7c6-25a79510ab99",
         "result": {
           "linked": true,
           "left_device": "SW-SERVER",
@@ -2699,7 +2571,7 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "c97f5881-e87a-4159-bbe3-62a5ccda8a41",
+        "operation_id": "9172aaf5-0ee8-41e5-a08c-2f7c9194003a",
         "result": {
           "linked": true,
           "left_device": "SW-SERVER",
@@ -2782,7 +2654,7 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "a2e84721-ed62-46b3-908c-5293450fbbab",
+        "operation_id": "632f0f17-4e47-40d5-af5c-36e3b1c10b5e",
         "result": {
           "linked": true,
           "left_device": "SW-SERVER",
@@ -2865,7 +2737,7 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "41ac74c8-a9a3-40db-9714-25d119c5235a",
+        "operation_id": "16afc7ef-0549-4f0c-9901-179de16598b1",
         "result": {
           "linked": true,
           "left_device": "SW-SERVER",
@@ -2948,7 +2820,7 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "8e4011c9-bbfa-48a4-89ff-9fe7699ca70c",
+        "operation_id": "599a9092-a037-4d51-9c3e-3980cbe7972b",
         "result": {
           "linked": true,
           "left_device": "SW-SERVER",
@@ -3031,7 +2903,7 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "bd5590b5-98e3-4ba0-9220-0e74fd8cf91a",
+        "operation_id": "90d41502-fc7d-4d80-b258-0d1f01cc254d",
         "result": {
           "linked": true,
           "left_device": "SW-SERVER",
@@ -3114,7 +2986,7 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "4e69b5df-c475-4734-b2fa-4fe396917d26",
+        "operation_id": "86b4ce5d-45ef-4116-a797-235e4591a73b",
         "result": {
           "linked": true,
           "left_device": "SW-ACADEMIC",
@@ -3197,7 +3069,7 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "01febefd-d11d-4ea1-b1de-4bf402123436",
+        "operation_id": "ae3d2682-d35a-4238-907a-1482a35eec7c",
         "result": {
           "linked": true,
           "left_device": "SW-ACADEMIC",
@@ -3280,7 +3152,7 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "d60c52ab-572f-4414-b169-304a635c7c7c",
+        "operation_id": "e2db750d-ab81-4294-bc69-b3f33162e246",
         "result": {
           "linked": true,
           "left_device": "SW-ACADEMIC",
@@ -3363,7 +3235,7 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "1bba027c-c637-4fee-a50e-9fa2790d11eb",
+        "operation_id": "6bdfaaa6-297b-43dd-a4a3-107e9ad86a67",
         "result": {
           "linked": true,
           "left_device": "SW-ACADEMIC",
@@ -3446,7 +3318,7 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "73921d7f-ab0c-40c8-8c02-5bf727e192d3",
+        "operation_id": "9a30e73f-4e17-46fc-b316-26a193f75ace",
         "result": {
           "linked": true,
           "left_device": "SW-ACADEMIC",
@@ -3529,7 +3401,7 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "be9f36d3-0323-4a19-a99e-c854dfd367eb",
+        "operation_id": "0ec92d8e-6a9d-4d44-9d42-980cb9128aae",
         "result": {
           "linked": true,
           "left_device": "SW-ACADEMIC",
@@ -3612,7 +3484,7 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "e4161291-6c88-45cf-9e77-44ea9ab954d4",
+        "operation_id": "ebe377ee-1435-4419-bb70-8867a326cafb",
         "result": {
           "linked": true,
           "left_device": "SW-ACADEMIC",
@@ -3695,7 +3567,7 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "422e0254-a766-425c-9de2-00db9753921d",
+        "operation_id": "f8b2ac83-695a-46d5-a841-74a2e2ec51a3",
         "result": {
           "linked": true,
           "left_device": "SW-ADMIN",
@@ -3778,7 +3650,7 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "9b3f88d4-e6c0-44de-a268-7a562e89fe3b",
+        "operation_id": "b5b3144c-b0ab-4d81-adcd-607cb2678553",
         "result": {
           "linked": true,
           "left_device": "SW-ADMIN",
@@ -3861,7 +3733,7 @@
       "kind": "connect_devices",
       "result": {
         "status": "success",
-        "operation_id": "4817094c-4d6b-41bd-adab-acc562c74da3",
+        "operation_id": "20d2d10f-6d65-4a9b-ba18-548fc0982e24",
         "result": {
           "linked": true,
           "left_device": "SW-CORE",
@@ -3944,7 +3816,7 @@
       "kind": "send_cli_commands",
       "result": {
         "status": "success",
-        "operation_id": "344a3aa8-ed67-4cd1-8e9e-2d103d66db53",
+        "operation_id": "fb057e72-1831-4db5-83d4-5e0f2007bdcc",
         "result": {
           "sent": 82,
           "device_name": "SW-CORE",
@@ -4613,7 +4485,7 @@
       "kind": "send_cli_commands",
       "result": {
         "status": "success",
-        "operation_id": "b93cfafd-86f3-4057-befe-e364de186762",
+        "operation_id": "6b9120a6-13cf-4743-98fc-ea8abf6c7b1f",
         "result": {
           "sent": 88,
           "device_name": "SW-ACADEMIC",
@@ -5227,7 +5099,7 @@
               }
             },
             {
-              "command": "interface GigabitEthernet0/1",
+              "command": "interface FastEthernet0/23",
               "mode": "",
               "response": {
                 "first": 0,
@@ -5330,7 +5202,7 @@
       "kind": "send_cli_commands",
       "result": {
         "status": "success",
-        "operation_id": "1d10a095-af21-441a-89d3-90ac12e6a910",
+        "operation_id": "fd63d694-b578-4af6-a9af-ab099465e599",
         "result": {
           "sent": 52,
           "device_name": "SW-ADMIN",
@@ -5656,7 +5528,7 @@
               }
             },
             {
-              "command": "interface GigabitEthernet0/1",
+              "command": "interface FastEthernet0/23",
               "mode": "",
               "response": {
                 "first": 0,
@@ -5759,7 +5631,7 @@
       "kind": "send_cli_commands",
       "result": {
         "status": "success",
-        "operation_id": "dba250dc-f547-4c01-87ab-c6c9b0affa99",
+        "operation_id": "87fb27f0-dd1d-443a-9763-ea9f3ba2fcf3",
         "result": {
           "sent": 46,
           "device_name": "SW-IOT",
@@ -6037,7 +5909,7 @@
               }
             },
             {
-              "command": "interface GigabitEthernet0/1",
+              "command": "interface FastEthernet0/23",
               "mode": "",
               "response": {
                 "first": 0,
@@ -6140,7 +6012,7 @@
       "kind": "send_cli_commands",
       "result": {
         "status": "success",
-        "operation_id": "2d1685ea-3ed6-4573-8606-7cb7a213b967",
+        "operation_id": "1082e3a2-a12a-490e-9966-42bd55bcd312",
         "result": {
           "sent": 76,
           "device_name": "SW-SERVER",
@@ -6658,7 +6530,7 @@
               }
             },
             {
-              "command": "interface GigabitEthernet0/1",
+              "command": "interface FastEthernet0/23",
               "mode": "",
               "response": {
                 "first": 0,
@@ -6761,7 +6633,7 @@
       "kind": "configure_pc_ip",
       "result": {
         "status": "success",
-        "operation_id": "da4488b6-5d68-4add-b297-006a8b252ea8",
+        "operation_id": "67247594-bd79-4ad1-ba47-7d93ea694f12",
         "result": {
           "configured": true,
           "device_name": "PC-STUDENT-01",
@@ -6774,7 +6646,7 @@
       "kind": "configure_pc_ip",
       "result": {
         "status": "success",
-        "operation_id": "36b38a63-2aa8-4eeb-9121-8c2c18944160",
+        "operation_id": "19e39a6c-ca76-4447-aa0f-e10eff4eb894",
         "result": {
           "configured": true,
           "device_name": "PC-STUDENT-02",
@@ -6787,7 +6659,7 @@
       "kind": "configure_pc_ip",
       "result": {
         "status": "success",
-        "operation_id": "c9306585-615b-4aa7-86a3-fca0472a84cd",
+        "operation_id": "ebaeaec0-d44d-4ae2-952b-c239fb92d0bc",
         "result": {
           "configured": true,
           "device_name": "PC-STUDENT-03",
@@ -6800,7 +6672,7 @@
       "kind": "configure_pc_ip",
       "result": {
         "status": "success",
-        "operation_id": "c022c9a9-0530-4bae-bc57-6dbef5f409bd",
+        "operation_id": "e85f8ee2-9979-4a9b-b6e4-0b43bebdb56d",
         "result": {
           "configured": true,
           "device_name": "PC-STUDENT-04",
@@ -6813,7 +6685,7 @@
       "kind": "configure_pc_ip",
       "result": {
         "status": "success",
-        "operation_id": "e09dd2a0-54e4-4049-8cac-f5ed49a8c59a",
+        "operation_id": "797c4d1a-b78f-4a9a-9f7a-3e0313c029d3",
         "result": {
           "configured": true,
           "device_name": "PC-STUDENT-05",
@@ -6826,7 +6698,7 @@
       "kind": "configure_pc_ip",
       "result": {
         "status": "success",
-        "operation_id": "223429dd-6377-40cc-b7d7-084b87a3cfa9",
+        "operation_id": "19f04aa7-06f8-45e4-ab59-6607e7f05564",
         "result": {
           "configured": true,
           "device_name": "PC-PROF-01",
@@ -6839,7 +6711,7 @@
       "kind": "configure_pc_ip",
       "result": {
         "status": "success",
-        "operation_id": "bf4cc159-1f07-4a92-829e-78515f2adb04",
+        "operation_id": "cd3a1796-8772-4717-ac2c-5fd6cfb3ba88",
         "result": {
           "configured": true,
           "device_name": "PC-PROF-02",
@@ -6852,7 +6724,7 @@
       "kind": "configure_pc_ip",
       "result": {
         "status": "success",
-        "operation_id": "bd533225-091a-4a64-b259-f9d4ec0204e6",
+        "operation_id": "ed1392d1-f020-45f7-b6f4-8c586da2d3cd",
         "result": {
           "configured": true,
           "device_name": "PC-ADMIN-01",
@@ -6865,7 +6737,7 @@
       "kind": "configure_pc_ip",
       "result": {
         "status": "success",
-        "operation_id": "2fb0744b-5490-451a-8560-b42e88e136b9",
+        "operation_id": "694b2c4a-664e-4963-941a-d1d684ba0ff0",
         "result": {
           "configured": true,
           "device_name": "PC-ADMIN-02",
@@ -6878,7 +6750,7 @@
       "kind": "configure_pc_ip",
       "result": {
         "status": "success",
-        "operation_id": "3b4482ab-923e-44d6-b8f0-69e270b024f4",
+        "operation_id": "a1f4d5b0-9d29-4463-86f6-ba652c09c6b6",
         "result": {
           "configured": true,
           "device_name": "PC-TEST-01",
@@ -6891,7 +6763,7 @@
       "kind": "configure_pc_ip",
       "result": {
         "status": "success",
-        "operation_id": "28eead3c-6026-42c7-8179-a6c4fc54a5ff",
+        "operation_id": "245716fe-3740-4a31-ae89-80ba0a99deef",
         "result": {
           "configured": true,
           "device_name": "DNS-SRV",
@@ -6904,7 +6776,7 @@
       "kind": "configure_pc_ip",
       "result": {
         "status": "success",
-        "operation_id": "4a1ca41a-0f58-45bf-9487-a0a8bf344daa",
+        "operation_id": "0e0b76a6-c3b1-4ba7-a505-2e823a485a8d",
         "result": {
           "configured": true,
           "device_name": "DHCP-SRV",
@@ -6917,7 +6789,7 @@
       "kind": "configure_pc_ip",
       "result": {
         "status": "success",
-        "operation_id": "e686e524-90df-444a-9db0-d57cd3f44012",
+        "operation_id": "04399c90-34ef-42a8-b1eb-596b20778ace",
         "result": {
           "configured": true,
           "device_name": "MAIL-SRV",
@@ -6930,7 +6802,7 @@
       "kind": "configure_pc_ip",
       "result": {
         "status": "success",
-        "operation_id": "9ce961ab-a202-4022-aa50-5fdd16992bc4",
+        "operation_id": "0024cd60-f638-4131-99c6-03f88fc3e9b9",
         "result": {
           "configured": true,
           "device_name": "WEB-SRV",
@@ -6943,7 +6815,7 @@
       "kind": "configure_pc_ip",
       "result": {
         "status": "success",
-        "operation_id": "9c417c28-d338-4d32-ac57-3aa2bb4782a4",
+        "operation_id": "ecd24faf-3d04-4c84-809c-6f6b083dae0e",
         "result": {
           "configured": true,
           "device_name": "FTP-SRV",
@@ -6956,7 +6828,7 @@
       "kind": "configure_pc_ip",
       "result": {
         "status": "success",
-        "operation_id": "334e15e8-ccae-4312-a47e-0d7fdc303c1d",
+        "operation_id": "dc2b0176-045f-4fee-a8ee-a30c7ba4a849",
         "result": {
           "configured": true,
           "device_name": "IOT-SRV",
@@ -6969,7 +6841,7 @@
   "router_cli": {
     "R-CORE": {
       "status": "success",
-      "operation_id": "d49fe9aa-a97b-416d-8c6d-cb08c0c44575",
+      "operation_id": "b2558acd-25c7-46fa-a163-9519486a935a",
       "result": {
         "sent": 83,
         "device_name": "R-CORE",
@@ -7643,7 +7515,7 @@
     },
     "R-ACADEMIC": {
       "status": "success",
-      "operation_id": "2453acfb-5a46-4ab2-8981-4120ce645ca9",
+      "operation_id": "59ef5d96-7d55-4681-aa10-23f923b72d09",
       "result": {
         "sent": 69,
         "device_name": "R-ACADEMIC",
@@ -8205,7 +8077,7 @@
     },
     "R-ADMIN": {
       "status": "success",
-      "operation_id": "58b59c4e-7496-4e96-b718-bbecbc086d59",
+      "operation_id": "43509edd-1361-46f5-9e6f-82fb92027582",
       "result": {
         "sent": 48,
         "device_name": "R-ADMIN",
@@ -8601,7 +8473,7 @@
   "switch_security_cli": {
     "SW-CORE": {
       "status": "success",
-      "operation_id": "e69c723d-a6ba-4f9e-91b7-4edc22e45d49",
+      "operation_id": "df66fdf4-de67-4338-83e6-10e7da19dbb1",
       "result": {
         "sent": 107,
         "device_name": "SW-CORE",
@@ -9467,9 +9339,9 @@
     },
     "SW-ACADEMIC": {
       "status": "success",
-      "operation_id": "0c295749-6d7d-4561-973c-2589f5c86527",
+      "operation_id": "5b590501-c005-4989-99c2-2b6b5c40fb91",
       "result": {
-        "sent": 119,
+        "sent": 107,
         "device_name": "SW-ACADEMIC",
         "command_logs": [
           {
@@ -10265,54 +10137,6 @@
             }
           },
           {
-            "command": "interface FastEthernet0/23",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "switchport mode access",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "switchport access vlan 999",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "description UNUSED_DISABLED",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "shutdown",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n%LINK-5-CHANGED: Interface FastEthernet0/23, changed state to administratively down\n\n"
-            }
-          },
-          {
-            "command": "exit",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
             "command": "interface FastEthernet0/24",
             "mode": "",
             "response": {
@@ -10361,54 +10185,6 @@
             }
           },
           {
-            "command": "interface GigabitEthernet0/2",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "switchport mode access",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "switchport access vlan 999",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "description UNUSED_DISABLED",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "shutdown",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n%LINK-5-CHANGED: Interface GigabitEthernet0/2, changed state to administratively down\n\n"
-            }
-          },
-          {
-            "command": "exit",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
             "command": "end",
             "mode": "",
             "response": {
@@ -10429,9 +10205,9 @@
     },
     "SW-ADMIN": {
       "status": "success",
-      "operation_id": "008a324c-1764-4666-bce3-690423ef618a",
+      "operation_id": "11e5a45a-8271-4789-8afb-3b56a318c1b0",
       "result": {
-        "sent": 155,
+        "sent": 143,
         "device_name": "SW-ADMIN",
         "command_logs": [
           {
@@ -11515,54 +11291,6 @@
             }
           },
           {
-            "command": "interface FastEthernet0/23",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "switchport mode access",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "switchport access vlan 999",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "description UNUSED_DISABLED",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "shutdown",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n%LINK-5-CHANGED: Interface FastEthernet0/23, changed state to administratively down\n\n"
-            }
-          },
-          {
-            "command": "exit",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
             "command": "interface FastEthernet0/24",
             "mode": "",
             "response": {
@@ -11611,54 +11339,6 @@
             }
           },
           {
-            "command": "interface GigabitEthernet0/2",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "switchport mode access",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "switchport access vlan 999",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "description UNUSED_DISABLED",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "shutdown",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n%LINK-5-CHANGED: Interface GigabitEthernet0/2, changed state to administratively down\n\n"
-            }
-          },
-          {
-            "command": "exit",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
             "command": "end",
             "mode": "",
             "response": {
@@ -11679,9 +11359,9 @@
     },
     "SW-IOT": {
       "status": "success",
-      "operation_id": "dba959a3-bf9e-4296-b05a-793ea4cf1ff4",
+      "operation_id": "b3d9ceb0-9dcd-4675-a001-cd129895a88c",
       "result": {
-        "sent": 149,
+        "sent": 137,
         "device_name": "SW-IOT",
         "command_logs": [
           {
@@ -12717,54 +12397,6 @@
             }
           },
           {
-            "command": "interface FastEthernet0/23",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "switchport mode access",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "switchport access vlan 999",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "description UNUSED_DISABLED",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "shutdown",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n%LINK-5-CHANGED: Interface FastEthernet0/23, changed state to administratively down\n\n"
-            }
-          },
-          {
-            "command": "exit",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
             "command": "interface FastEthernet0/24",
             "mode": "",
             "response": {
@@ -12813,54 +12445,6 @@
             }
           },
           {
-            "command": "interface GigabitEthernet0/2",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "switchport mode access",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "switchport access vlan 999",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "description UNUSED_DISABLED",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "shutdown",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n%LINK-5-CHANGED: Interface GigabitEthernet0/2, changed state to administratively down\n\n"
-            }
-          },
-          {
-            "command": "exit",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
             "command": "end",
             "mode": "",
             "response": {
@@ -12881,9 +12465,9 @@
     },
     "SW-SERVER": {
       "status": "success",
-      "operation_id": "1cd74d2d-5a6c-42e3-a182-2823124ec173",
+      "operation_id": "07c5364b-282c-4098-88d1-af7f65cf5963",
       "result": {
-        "sent": 119,
+        "sent": 107,
         "device_name": "SW-SERVER",
         "command_logs": [
           {
@@ -13679,54 +13263,6 @@
             }
           },
           {
-            "command": "interface FastEthernet0/23",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "switchport mode access",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "switchport access vlan 999",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "description UNUSED_DISABLED",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "shutdown",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n%LINK-5-CHANGED: Interface FastEthernet0/23, changed state to administratively down\n\n"
-            }
-          },
-          {
-            "command": "exit",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
             "command": "interface FastEthernet0/24",
             "mode": "",
             "response": {
@@ -13775,54 +13311,6 @@
             }
           },
           {
-            "command": "interface GigabitEthernet0/2",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "switchport mode access",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "switchport access vlan 999",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "description UNUSED_DISABLED",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
-            "command": "shutdown",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n%LINK-5-CHANGED: Interface GigabitEthernet0/2, changed state to administratively down\n\n"
-            }
-          },
-          {
-            "command": "exit",
-            "mode": "",
-            "response": {
-              "first": 0,
-              "second": "\n"
-            }
-          },
-          {
             "command": "end",
             "mode": "",
             "response": {
@@ -13845,7 +13333,7 @@
   "dhcp_refresh": {
     "PC-STUDENT-01": {
       "status": "success",
-      "operation_id": "e96d5146-65b3-4e1d-b110-be09456f788b",
+      "operation_id": "5de21c54-6ab8-434c-ad54-66468c126cc0",
       "result": {
         "configured": true,
         "device_name": "PC-STUDENT-01",
@@ -13855,7 +13343,7 @@
     },
     "PC-STUDENT-02": {
       "status": "success",
-      "operation_id": "75a3295d-82b5-42cb-a8a2-6c22b64fd5b3",
+      "operation_id": "26ca724c-67b4-4072-a497-2d01da3e6609",
       "result": {
         "configured": true,
         "device_name": "PC-STUDENT-02",
@@ -13865,7 +13353,7 @@
     },
     "PC-STUDENT-03": {
       "status": "success",
-      "operation_id": "2f2760d1-7f77-4340-9ff5-f72ef90d6078",
+      "operation_id": "783be57f-0511-44b2-b701-6fde0d1f7ccf",
       "result": {
         "configured": true,
         "device_name": "PC-STUDENT-03",
@@ -13875,7 +13363,7 @@
     },
     "PC-STUDENT-04": {
       "status": "success",
-      "operation_id": "26b21ed4-f5e1-4470-8904-067c3633d73c",
+      "operation_id": "88b709c3-248d-4720-9a4b-bb07d39bb6e2",
       "result": {
         "configured": true,
         "device_name": "PC-STUDENT-04",
@@ -13885,7 +13373,7 @@
     },
     "PC-STUDENT-05": {
       "status": "success",
-      "operation_id": "e85d8f48-f208-4da2-a624-b948a5430e39",
+      "operation_id": "f9565ff3-a5ac-4c07-9429-a877129c1f3d",
       "result": {
         "configured": true,
         "device_name": "PC-STUDENT-05",
@@ -13895,7 +13383,7 @@
     },
     "PC-PROF-01": {
       "status": "success",
-      "operation_id": "21aa087e-5b5d-408c-961b-128926b2c6b4",
+      "operation_id": "5fa5cb6e-a065-406d-b338-b14db2a29140",
       "result": {
         "configured": true,
         "device_name": "PC-PROF-01",
@@ -13905,7 +13393,7 @@
     },
     "PC-PROF-02": {
       "status": "success",
-      "operation_id": "4588aa9d-f378-49e4-a5d8-712d2fceacd8",
+      "operation_id": "fd93d3f6-5d92-4bdf-9d0f-242e9bf8c82f",
       "result": {
         "configured": true,
         "device_name": "PC-PROF-02",
@@ -13915,7 +13403,7 @@
     },
     "PC-ADMIN-01": {
       "status": "success",
-      "operation_id": "61e3e4e1-1299-4fc1-8c14-9b68a004b08c",
+      "operation_id": "6eab0763-58db-4cbd-aa72-77b7df603a4e",
       "result": {
         "configured": true,
         "device_name": "PC-ADMIN-01",
@@ -13925,7 +13413,7 @@
     },
     "PC-ADMIN-02": {
       "status": "success",
-      "operation_id": "f0768318-6129-4e6c-90fb-196db098a6c2",
+      "operation_id": "399f3a98-a8bc-42a1-b0a1-8ecfae1300d6",
       "result": {
         "configured": true,
         "device_name": "PC-ADMIN-02",
@@ -13935,18 +13423,201 @@
     }
   },
   "dhcp_service": {
-    "status": "error",
-    "operation": "configure_server_services",
-    "error": "configure_server_services HTTP 400: {\"status\": \"error\", \"message\": \"Required process missing on DHCP-SRV: DhcpServer\"}"
+    "status": "success",
+    "operation_id": "f7d3dd59-83ed-423a-82f8-3d7d8400fa72",
+    "result": {
+      "success": false,
+      "services": {
+        "dhcp": {
+          "service": "dhcp",
+          "device_name": "DHCP-SRV",
+          "success": false,
+          "enabled": false,
+          "pools": [],
+          "manual_steps": [
+            "Open DHCP-SRV > Services > DHCP and confirm the required pools if automation could not complete."
+          ],
+          "limitations": [
+            "DhcpServer process unavailable on DHCP-SRV. Configure DHCP pools manually in PT GUI > Services > DHCP."
+          ]
+        }
+      },
+      "manual_steps": [
+        "Open DHCP-SRV > Services > DHCP and confirm the required pools if automation could not complete."
+      ],
+      "limitations": [
+        "DhcpServer process unavailable on DHCP-SRV. Configure DHCP pools manually in PT GUI > Services > DHCP."
+      ]
+    }
   },
   "server_services": {
-    "status": "error",
-    "operation": "configure_server_services",
-    "error": "configure_server_services HTTP 400: {\"status\": \"error\", \"message\": \"File not exist: \"}"
+    "status": "success",
+    "operation_id": "30a6254e-37df-4fb1-9250-521334c33be2",
+    "result": {
+      "success": false,
+      "services": {
+        "dns": {
+          "service": "dns",
+          "device_name": "DNS-SRV",
+          "success": true,
+          "enabled": true,
+          "records": [
+            {
+              "hostname": "www.university.local",
+              "ip": "192.168.40.13",
+              "resolved_ip": "192.168.40.13",
+              "valid": true
+            },
+            {
+              "hostname": "mail.university.local",
+              "ip": "192.168.40.12",
+              "resolved_ip": "192.168.40.12",
+              "valid": true
+            },
+            {
+              "hostname": "ftp.university.local",
+              "ip": "192.168.40.14",
+              "resolved_ip": "192.168.40.14",
+              "valid": true
+            },
+            {
+              "hostname": "iot.university.local",
+              "ip": "192.168.40.15",
+              "resolved_ip": "192.168.40.15",
+              "valid": true
+            },
+            {
+              "hostname": "dhcp.university.local",
+              "ip": "192.168.40.11",
+              "resolved_ip": "192.168.40.11",
+              "valid": true
+            },
+            {
+              "hostname": "dns.university.local",
+              "ip": "192.168.40.10",
+              "resolved_ip": "192.168.40.10",
+              "valid": true
+            }
+          ],
+          "manual_steps": [
+            "Open DNS-SRV > Services > DNS and confirm the listed host records if automation could not complete."
+          ],
+          "limitations": []
+        },
+        "mail": {
+          "service": "mail",
+          "device_name": "MAIL-SRV",
+          "success": true,
+          "smtp_enabled": true,
+          "pop3_enabled": true,
+          "domain": "university.local",
+          "users": [
+            {
+              "username": "student1",
+              "exists": true
+            },
+            {
+              "username": "student2",
+              "exists": true
+            },
+            {
+              "username": "professor1",
+              "exists": true
+            },
+            {
+              "username": "admin1",
+              "exists": true
+            }
+          ],
+          "client_profile": {
+            "device_name": "PC-STUDENT-01",
+            "success": true,
+            "details": {
+              "user": "student1",
+              "mail_id": "student1@university.local",
+              "smtp_server": "mail.university.local",
+              "pop3_server": "mail.university.local"
+            },
+            "manual_steps": [
+              "Open PC-STUDENT-01 > Desktop > Email and set the NeoCampus mail profile if automation could not complete."
+            ]
+          },
+          "manual_steps": [
+            "Open MAIL-SRV > Services > EMAIL and confirm SMTP, POP3, domain, and account values if automation could not complete."
+          ],
+          "limitations": []
+        },
+        "web": {
+          "service": "web",
+          "device_name": "WEB-SRV",
+          "success": true,
+          "http_enabled": true,
+          "https_enabled": true,
+          "page_matches": true,
+          "manual_steps": [
+            "Open WEB-SRV > Services > HTTP and confirm HTTP/HTTPS plus page contents if automation could not complete."
+          ],
+          "limitations": []
+        },
+        "ftp": {
+          "service": "ftp",
+          "device_name": "FTP-SRV",
+          "success": true,
+          "enabled": true,
+          "users": [
+            {
+              "username": "ftpuser",
+              "exists": true,
+              "permissions": "RWDNL",
+              "valid": true
+            }
+          ],
+          "manual_steps": [
+            "Open FTP-SRV > Services > FTP and confirm the listed user accounts if automation could not complete."
+          ],
+          "limitations": []
+        },
+        "iot": {
+          "service": "iot",
+          "device_name": "IOT-SRV",
+          "success": false,
+          "account_validated": false,
+          "manager_methods": [
+            "getClassName",
+            "getObjectUuid",
+            "getOwnerDevice",
+            "registerDelegate",
+            "registerEvent",
+            "registerObjectEvent",
+            "unregisterDelegate",
+            "unregisterEvent",
+            "unregisterObjectEvent"
+          ],
+          "manual_steps": [
+            "Open IOT-SRV > Services > IoT and confirm account and registration values if automation could not complete."
+          ],
+          "limitations": [
+            "IoeServer process does not expose enable/disable methods in the current API.",
+            "IoT account creation could not be verified through validateIoeUser()."
+          ]
+        }
+      },
+      "manual_steps": [
+        "Open DNS-SRV > Services > DNS and confirm the listed host records if automation could not complete.",
+        "Open MAIL-SRV > Services > EMAIL and confirm SMTP, POP3, domain, and account values if automation could not complete.",
+        "Open WEB-SRV > Services > HTTP and confirm HTTP/HTTPS plus page contents if automation could not complete.",
+        "Open FTP-SRV > Services > FTP and confirm the listed user accounts if automation could not complete.",
+        "Open IOT-SRV > Services > IoT and confirm account and registration values if automation could not complete."
+      ],
+      "limitations": [
+        "IoeServer process does not expose enable/disable methods in the current API.",
+        "IoT account creation could not be verified through validateIoeUser()."
+      ]
+    }
   },
   "admin_mail_client": {
     "status": "success",
-    "operation_id": "a703b61c-7dbe-4d92-acb1-f04ab889f52a",
+    "operation_id": "8c7f25e4-5de0-468d-a6b8-b405bc1454ce",
     "result": {
       "success": true,
       "services": {
@@ -14008,7 +13679,7 @@
   "wireless_dhcp_refresh": {
     "WIFI-STUDENT-LAP1": {
       "status": "success",
-      "operation_id": "6e0316b7-a2e9-4229-a712-b73358c43a41",
+      "operation_id": "7e2b0886-a676-4225-b6ff-8181cf4ffd1f",
       "result": {
         "configured": true,
         "device_name": "WIFI-STUDENT-LAP1",
@@ -14018,7 +13689,7 @@
     },
     "WIFI-GUEST-LAP1": {
       "status": "success",
-      "operation_id": "0d411be4-e777-4db4-8b32-c255378de45e",
+      "operation_id": "0d7cd8ab-408a-45ee-ae07-ccdcc4f52d41",
       "result": {
         "configured": true,
         "device_name": "WIFI-GUEST-LAP1",
@@ -14029,7 +13700,7 @@
   },
   "iot_create": {
     "status": "success",
-    "operation_id": "dd7f9c32-0cc3-400a-ab20-6151060e5f07",
+    "operation_id": "518c9f09-ccdc-40de-bd27-4b926603d6fe",
     "result": {
       "success": false,
       "devices": [
@@ -14073,7 +13744,7 @@
   },
   "canvas_rectangles": {
     "status": "success",
-    "operation_id": "8cc794c5-176d-4534-a559-1f76c5c25ad1",
+    "operation_id": "e8933525-9987-4d52-a781-c6946c8ddb60",
     "result": {
       "success": true,
       "rectangle_api_available": false,
@@ -14083,70 +13754,70 @@
           "area_name": "Red Area: WAN / Core Routing Area",
           "shape_mode": "outline",
           "ids": [
-            "{f4b3127c-a287-4e81-84e7-9ad35017f021}",
-            "{ed782da4-f59f-4a6c-ac4b-c3a907743dd3}",
-            "{b559dfab-a0b8-43d5-8eac-d39a15f1cd98}",
-            "{f8930cbf-bac5-42b2-a308-4e12ea9c40b7}"
+            "{a943f54c-1957-46ab-9d0d-55fa53ec98ef}",
+            "{92ab7c61-1d1c-4fb5-b3c9-90894088c5a5}",
+            "{56ea3b61-579a-4a3c-85e2-24341b41d003}",
+            "{566fec45-03fb-47eb-9bdb-03ca067e1552}"
           ]
         },
         {
           "area_name": "Orange Area: Server Farm / Data Center",
           "shape_mode": "outline",
           "ids": [
-            "{a1e3cb38-8a8f-4722-b5c8-8f6b9fbb3453}",
-            "{29074d7e-b3ee-45eb-b5ac-3bf086bfba03}",
-            "{19d852c2-5adb-42ec-8c2a-766a036741c1}",
-            "{17a9f945-ce93-426c-a690-ab778ef636dc}"
+            "{7a3d75fa-3cf4-4ec1-8178-e6f2802d0047}",
+            "{fa1e545d-be27-455b-9fea-4dba1ea66269}",
+            "{6c0b3eab-5a44-4fdb-9cb1-b9614d295427}",
+            "{d93a671d-920b-47f0-b53f-45b9d8e1580d}"
           ]
         },
         {
           "area_name": "Yellow Area: Academic Building",
           "shape_mode": "outline",
           "ids": [
-            "{5ae32ae9-6726-4096-a3de-d30bacdcd7c9}",
-            "{f9130803-a4aa-4552-be68-285102ef56e7}",
-            "{c24f6bcf-b5fa-46be-aa94-d87816101b15}",
-            "{74a6c329-3f3c-4578-8bdf-a888d9757b64}"
+            "{62e8c8f5-1b5c-43bf-bef0-90cc504d190a}",
+            "{06607000-01cc-4bfd-84ce-2ff0e722775e}",
+            "{47c38a2f-84c1-4f0a-acfb-baf52ada3834}",
+            "{be9fdd5a-68dd-4dfd-8367-d46eeb2db196}"
           ]
         },
         {
           "area_name": "Blue Area: Administrative Building",
           "shape_mode": "outline",
           "ids": [
-            "{b64c4df4-8a2e-45d6-83e5-ae85e27eb4b4}",
-            "{fb08f322-7629-4b34-8596-f8a8ca441e5e}",
-            "{5f6b1de9-5283-4490-b190-34a45cfb4639}",
-            "{3623be1b-0a94-45f2-9d7d-e1bbfcefb6b1}"
+            "{070f8d25-60fa-48d3-a246-a8183b2b96e6}",
+            "{ee61429b-af50-4b95-a48c-99ec3911a804}",
+            "{6c6dcd69-34b8-45ac-bfe5-e86675b9d976}",
+            "{1f1c9736-4e80-46a6-8fa9-5500752a5bb8}"
           ]
         },
         {
           "area_name": "Purple Area: Wireless and Guest Network",
           "shape_mode": "outline",
           "ids": [
-            "{a7be820d-7799-4831-85a1-a6ee1d83d625}",
-            "{580a3ed7-bab3-4998-8d42-7eb3f60d79be}",
-            "{a2ade6ad-354a-48a5-9b81-ce89946e7b60}",
-            "{3fa92052-dfff-4329-986b-19c309eff21a}"
+            "{30d0af84-76c6-4f2b-9d7c-e0d271d1c749}",
+            "{4c22b8a5-d06d-46f6-92a2-b8a2e2b840fe}",
+            "{a646d08c-2a29-4ce6-9f11-349665c78523}",
+            "{0f9b4c40-50e0-4552-a9e0-2deb7178d874}"
           ]
         },
         {
           "area_name": "Green Area: IoT Laboratory",
           "shape_mode": "outline",
           "ids": [
-            "{d6ae56ac-3286-49df-ae6e-188b3bfdb1b1}",
-            "{6ca45037-38bf-4224-9bea-3b764ddf2697}",
-            "{0271f282-414b-4698-8ed5-11be1657227e}",
-            "{f6713b55-e43c-46c1-8531-07daa74d8f64}"
+            "{0fb036df-fbc9-4550-843f-d6bda21f6455}",
+            "{cf3c006a-9df8-4e3a-a5c2-a634546b3879}",
+            "{02ffadba-869a-4d15-92e3-6f10a9c8501a}",
+            "{55ccacba-1dd2-490d-ae67-c6b380cd7133}"
           ]
         },
         {
           "area_name": "Gray Area: Testing and Monitoring Area",
           "shape_mode": "outline",
           "ids": [
-            "{1c9c0d5c-e7a0-48af-b3f0-b55014d19b69}",
-            "{5c3367a0-47a7-4538-86fa-f5f40c3cf868}",
-            "{a33e1060-cd35-4008-8304-c4e258b09ab0}",
-            "{3d928d3a-558d-4680-913e-5a5c517158ff}"
+            "{33d0166e-5508-4cbc-98b0-869833c98483}",
+            "{90e09cfb-eefc-4796-b43f-50e22196b035}",
+            "{540ee34b-2faa-42a2-be95-a4edcdb160e8}",
+            "{62c5301b-a091-4cbd-8012-690c361272b4}"
           ]
         }
       ],
@@ -14161,7 +13832,7 @@
   "pings": {
     "student_gateway": {
       "status": "success",
-      "operation_id": "5370b0a5-8a09-4455-987a-a51d079477b1",
+      "operation_id": "5dbfb0b9-2e7a-44e3-a314-8d2fb9d58242",
       "result": {
         "source_device": "PC-STUDENT-01",
         "source_port": "FastEthernet0",
@@ -14187,7 +13858,7 @@
     },
     "student_dns": {
       "status": "success",
-      "operation_id": "79699b31-12e7-4edc-930f-0bd69d6906dd",
+      "operation_id": "271659a8-69d4-48c9-9e28-8c1024586921",
       "result": {
         "source_device": "PC-STUDENT-01",
         "source_port": "FastEthernet0",
@@ -14213,7 +13884,7 @@
     },
     "admin_to_web": {
       "status": "success",
-      "operation_id": "290119b5-3280-40bf-8905-d90f95a6e800",
+      "operation_id": "86cca807-0bb1-4415-a2d4-807f72934604",
       "result": {
         "source_device": "PC-ADMIN-01",
         "source_port": "FastEthernet0",
@@ -14239,7 +13910,7 @@
     },
     "guest_gateway": {
       "status": "success",
-      "operation_id": "0b700e8f-07c6-4366-aaea-f16133ec3290",
+      "operation_id": "f751a58e-cf1d-4a95-be52-1d824a8c0b80",
       "result": {
         "source_device": "WIFI-GUEST-LAP1",
         "source_port": "Wireless0",
@@ -14265,7 +13936,7 @@
     },
     "guest_to_internal": {
       "status": "success",
-      "operation_id": "1905a5b0-a53f-4e76-9039-1ecd09f23476",
+      "operation_id": "8dec9c3a-fbf7-4baa-b80c-3b068fee8254",
       "result": {
         "source_device": "WIFI-GUEST-LAP1",
         "source_port": "Wireless0",
@@ -14293,7 +13964,7 @@
   "ospf": {
     "R-CORE": {
       "status": "success",
-      "operation_id": "f04f47c3-8a4c-4fe9-ae6f-16ab0ddab77b",
+      "operation_id": "d0bdc57a-e7b1-4686-992e-32d4a6e040c9",
       "result": {
         "sent": 3,
         "device_name": "R-CORE",
@@ -14319,7 +13990,7 @@
             "mode": "",
             "response": {
               "first": 0,
-              "second": "\n\nNeighbor ID     Pri   State           Dead Time   Address         Interface\n2.2.2.2           1   2WAY/DROTHER    00:00:32    10.0.0.2        GigabitEthernet0/1\n3.3.3.3           1   2WAY/DROTHER    00:00:34    10.0.0.6        GigabitEthernet0/2\n\n"
+              "second": "\n\nNeighbor ID     Pri   State           Dead Time   Address         Interface\n2.2.2.2           1   FULL/DR         00:00:37    10.0.0.2        GigabitEthernet0/1\n3.3.3.3           1   FULL/DR         00:00:29    10.0.0.6        GigabitEthernet0/2\n\n"
             }
           }
         ]
@@ -14327,7 +13998,7 @@
     },
     "R-ACADEMIC": {
       "status": "success",
-      "operation_id": "9f086bd4-8dd5-459b-bf33-55bcfc54cb27",
+      "operation_id": "2e16e28e-cf24-4471-b44c-faf009292481",
       "result": {
         "sent": 3,
         "device_name": "R-ACADEMIC",
@@ -14353,7 +14024,7 @@
             "mode": "",
             "response": {
               "first": 0,
-              "second": "\n\nNeighbor ID     Pri   State           Dead Time   Address         Interface\n3.3.3.3           1   2WAY/DROTHER    00:00:32    10.0.0.10       GigabitEthernet0/2\n1.1.1.1           1   FULL/BDR        00:00:30    10.0.0.1        GigabitEthernet0/1\n\n"
+              "second": "\n\nNeighbor ID     Pri   State           Dead Time   Address         Interface\n1.1.1.1           1   FULL/BDR        00:00:34    10.0.0.1        GigabitEthernet0/1\n3.3.3.3           1   FULL/DR         00:00:37    10.0.0.10       GigabitEthernet0/2\n\n"
             }
           }
         ]
@@ -14361,7 +14032,7 @@
     },
     "R-ADMIN": {
       "status": "success",
-      "operation_id": "8b85483b-1998-4d00-bed7-1d915f494c90",
+      "operation_id": "6fd7e1d3-6eed-46b9-a59c-46aafe07d0b0",
       "result": {
         "sent": 3,
         "device_name": "R-ADMIN",
@@ -14387,7 +14058,7 @@
             "mode": "",
             "response": {
               "first": 0,
-              "second": "\n\nNeighbor ID     Pri   State           Dead Time   Address         Interface\n1.1.1.1           1   2WAY/DROTHER    00:00:31    10.0.0.5        GigabitEthernet0/1\n2.2.2.2           1   2WAY/DROTHER    00:00:31    10.0.0.9        GigabitEthernet0/2\n\n"
+              "second": "\n\nNeighbor ID     Pri   State           Dead Time   Address         Interface\n2.2.2.2           1   FULL/BDR        00:00:36    10.0.0.9        GigabitEthernet0/2\n1.1.1.1           1   FULL/BDR        00:00:29    10.0.0.5        GigabitEthernet0/1\n\n"
             }
           }
         ]
@@ -14413,13 +14084,13 @@
   },
   "canvas_notes": {
     "status": "success",
-    "operation_id": "0025e4f4-22f3-45dd-afc2-b287dd4749d6",
+    "operation_id": "a28498cd-d8dd-4b82-b8ca-1942b79d9082",
     "result": {
       "success": true,
       "notes": [
         {
           "area_name": "Red Area: WAN / Core Routing Area",
-          "id": "{43d8f8f1-7060-4019-86d8-3f766a9cd90b}",
+          "id": "{783eee2f-7476-4ead-b24e-a758918f8875}",
           "x": 38,
           "y": 38,
           "layer": 101,
@@ -14428,7 +14099,7 @@
         },
         {
           "area_name": "Orange Area: Server Farm / Data Center",
-          "id": "{d812bc49-398b-4bf2-8011-f57118531fca}",
+          "id": "{0dc57d81-6f60-41d5-820c-467c1339ab5c}",
           "x": 788,
           "y": 38,
           "layer": 101,
@@ -14437,7 +14108,7 @@
         },
         {
           "area_name": "Yellow Area: Academic Building",
-          "id": "{e7f81906-555e-4a66-8651-a6c2c726604b}",
+          "id": "{aa0ca3f6-355e-4901-89b0-7d213245d186}",
           "x": 38,
           "y": 428,
           "layer": 101,
@@ -14446,7 +14117,7 @@
         },
         {
           "area_name": "Blue Area: Administrative Building",
-          "id": "{1726d237-4074-4035-b021-bd7b7b99c92e}",
+          "id": "{7624cf12-1ea3-420a-bfda-8f572003e56e}",
           "x": 788,
           "y": 428,
           "layer": 101,
@@ -14455,7 +14126,7 @@
         },
         {
           "area_name": "Purple Area: Wireless and Guest Network",
-          "id": "{0f15e3f2-453a-47b1-a4a5-8440967294f3}",
+          "id": "{4a8c49e6-7e4e-45a5-80d0-5e8c68daf5f1}",
           "x": 38,
           "y": 818,
           "layer": 101,
@@ -14464,7 +14135,7 @@
         },
         {
           "area_name": "Green Area: IoT Laboratory",
-          "id": "{02f8c5dc-6ba9-4a17-ad26-e805694fa83d}",
+          "id": "{3b68b729-1535-4094-8be3-28fc83254f3a}",
           "x": 588,
           "y": 818,
           "layer": 101,
@@ -14473,7 +14144,7 @@
         },
         {
           "area_name": "Gray Area: Testing and Monitoring Area",
-          "id": "{4b11e700-afce-402b-a009-abfd962180a7}",
+          "id": "{341dd7bc-8efc-449b-a909-529ad1b3d40c}",
           "x": 1138,
           "y": 818,
           "layer": 101,
@@ -14482,7 +14153,7 @@
         },
         {
           "area_name": "LABEL-R-CORE",
-          "id": "{247079e7-1b95-4a7e-b0bd-d49791298e9b}",
+          "id": "{4f6becfb-b7d8-4462-a267-d213ad5f4966}",
           "x": 100,
           "y": 95,
           "layer": 1600,
@@ -14491,7 +14162,7 @@
         },
         {
           "area_name": "LABEL-R-ACADEMIC",
-          "id": "{b103b02b-9a1a-45f6-bfff-ccc2937b37fe}",
+          "id": "{54ffb713-e640-4177-9f0d-692b15b8110f}",
           "x": 200,
           "y": 95,
           "layer": 1600,
@@ -14500,7 +14171,7 @@
         },
         {
           "area_name": "LABEL-R-ADMIN",
-          "id": "{87e07492-a343-44d7-ae51-148bcd07a723}",
+          "id": "{9e8fa003-6e91-4889-ab89-4d9c421c73ae}",
           "x": 300,
           "y": 95,
           "layer": 1600,
@@ -14509,7 +14180,7 @@
         },
         {
           "area_name": "LABEL-SW-CORE",
-          "id": "{3b07f188-0ff4-43ff-9e78-20a13647c44a}",
+          "id": "{aa174520-7759-433b-91ca-216701763e94}",
           "x": 400,
           "y": 95,
           "layer": 1600,
@@ -14518,7 +14189,7 @@
         },
         {
           "area_name": "LABEL-SW-ACADEMIC",
-          "id": "{f4bbd1ff-8173-45df-a9cf-8aa883f78850}",
+          "id": "{bcbad16a-fe16-4baa-a727-63c935e180e8}",
           "x": 100,
           "y": 495,
           "layer": 1600,
@@ -14527,7 +14198,7 @@
         },
         {
           "area_name": "LABEL-SW-ADMIN",
-          "id": "{bd2894fb-511a-4640-8318-6ef70aab444d}",
+          "id": "{c0e9ea73-a7eb-46be-93f7-6ce21a5bf8d5}",
           "x": 850,
           "y": 495,
           "layer": 1600,
@@ -14536,7 +14207,7 @@
         },
         {
           "area_name": "LABEL-SW-IOT",
-          "id": "{43708587-6fc4-4196-8a9f-c6df76a6793c}",
+          "id": "{17699c54-b19b-4fb0-8985-924c57f4c06e}",
           "x": 650,
           "y": 885,
           "layer": 1600,
@@ -14545,7 +14216,7 @@
         },
         {
           "area_name": "LABEL-SW-SERVER",
-          "id": "{bedeba31-344d-490a-b30c-c227aa173214}",
+          "id": "{40c60209-23d5-436b-a2be-ce95e397ae13}",
           "x": 850,
           "y": 105,
           "layer": 1600,
@@ -14554,7 +14225,7 @@
         },
         {
           "area_name": "LABEL-DNS-SRV",
-          "id": "{1d7ae3f1-482c-486d-9575-becc5bb9fc3b}",
+          "id": "{23893971-3ed1-4ed2-8f65-60837a0bac69}",
           "x": 950,
           "y": 105,
           "layer": 1600,
@@ -14563,7 +14234,7 @@
         },
         {
           "area_name": "LABEL-DHCP-SRV",
-          "id": "{5c27f532-8a3d-4546-a5d7-b41bc4b13573}",
+          "id": "{4594823f-c2ee-4a57-a9f3-332aa66d2495}",
           "x": 1050,
           "y": 105,
           "layer": 1600,
@@ -14572,7 +14243,7 @@
         },
         {
           "area_name": "LABEL-MAIL-SRV",
-          "id": "{1846e6cb-df6b-4416-b89f-0c59fbb70f82}",
+          "id": "{0ee8c8e4-f493-4450-b5ad-5a89e52f5b81}",
           "x": 1150,
           "y": 105,
           "layer": 1600,
@@ -14581,7 +14252,7 @@
         },
         {
           "area_name": "LABEL-WEB-SRV",
-          "id": "{f31e0b5f-9350-44c4-9684-afdab65080b9}",
+          "id": "{ac56fc73-52c2-48c6-bf23-c37874bb847b}",
           "x": 850,
           "y": 225,
           "layer": 1600,
@@ -14590,7 +14261,7 @@
         },
         {
           "area_name": "LABEL-FTP-SRV",
-          "id": "{421f2679-08b1-4e4f-acd2-6c0d848534f3}",
+          "id": "{cd307e7b-f804-447c-9aea-af91ac0d383f}",
           "x": 950,
           "y": 225,
           "layer": 1600,
@@ -14599,7 +14270,7 @@
         },
         {
           "area_name": "LABEL-IOT-SRV",
-          "id": "{b9ccb91e-5635-426a-91a4-18d3f69205e2}",
+          "id": "{9cccd56b-18df-4e5c-aff4-97f6f9c4c188}",
           "x": 1050,
           "y": 225,
           "layer": 1600,
@@ -14608,7 +14279,7 @@
         },
         {
           "area_name": "CONFIGURATION SUMMARY",
-          "id": "{84210d64-3024-450f-ab37-29dcca0294bf}",
+          "id": "{34335451-2713-44f5-bec2-0a6d5053e374}",
           "x": 1138,
           "y": 920,
           "layer": 1700,
@@ -14617,7 +14288,7 @@
         },
         {
           "area_name": "LAB VALIDATION CHECKLIST",
-          "id": "{21a84168-3bc9-4e3e-b94b-c8407a13d40a}",
+          "id": "{b5707892-8b0c-4b56-8489-f8102424dbd4}",
           "x": 1138,
           "y": 1080,
           "layer": 1700,
@@ -14626,7 +14297,7 @@
         },
         {
           "area_name": "MANUAL STEPS REQUIRED",
-          "id": "{7e51d274-1a55-431d-a353-8a93702ea0ac}",
+          "id": "{4e015ad8-d287-42c6-b211-191ab8b1a4a3}",
           "x": 1440,
           "y": 920,
           "layer": 1700,
@@ -14639,7 +14310,7 @@
   },
   "final_topology": {
     "status": "success",
-    "operation_id": "9c2e5765-1f3f-4b52-90ef-1504dabb1bea",
+    "operation_id": "7c18c408-01c8-427f-a2ff-2935d195abca",
     "result": {
       "device_count": 31,
       "visible_device_count": 29,
@@ -14650,8 +14321,8 @@
           "name": "R-CORE",
           "model": "2911",
           "type": 0,
-          "x": 38,
-          "y": 123,
+          "x": 47,
+          "y": 115,
           "ports": [
             "Vlan1",
             "GigabitEthernet0/0",
@@ -14665,7 +14336,7 @@
           "is_infrastructure": false
         },
         {
-          "name": "Power Distribution Device9",
+          "name": "Power Distribution Device16",
           "model": "Power Distribution Device",
           "type": 45,
           "x": 3899,
@@ -14677,8 +14348,8 @@
           "name": "R-ACADEMIC",
           "model": "2911",
           "type": 0,
-          "x": 221,
-          "y": 34,
+          "x": 147,
+          "y": 115,
           "ports": [
             "Vlan1",
             "GigabitEthernet0/0",
@@ -14693,8 +14364,8 @@
           "name": "R-ADMIN",
           "model": "2911",
           "type": 0,
-          "x": 207,
-          "y": 195,
+          "x": 247,
+          "y": 115,
           "ports": [
             "Vlan1",
             "GigabitEthernet0/0",
@@ -15081,7 +14752,7 @@
           "is_infrastructure": false
         },
         {
-          "name": "Power Distribution Device10",
+          "name": "Power Distribution Device17",
           "model": "Power Distribution Device",
           "type": 45,
           "x": 3899,
@@ -15153,28 +14824,28 @@
       "links": [
         {
           "left_device": "SW-ACADEMIC",
-          "left_port": "GigabitEthernet0/1",
+          "left_port": "FastEthernet0/23",
           "right_device": "SW-CORE",
           "right_port": "FastEthernet0/1",
           "connection_type": 8100
         },
         {
           "left_device": "SW-ADMIN",
-          "left_port": "GigabitEthernet0/1",
+          "left_port": "FastEthernet0/23",
           "right_device": "SW-CORE",
           "right_port": "FastEthernet0/2",
           "connection_type": 8100
         },
         {
           "left_device": "SW-SERVER",
-          "left_port": "GigabitEthernet0/1",
+          "left_port": "FastEthernet0/23",
           "right_device": "SW-CORE",
           "right_port": "FastEthernet0/3",
           "connection_type": 8100
         },
         {
           "left_device": "SW-IOT",
-          "left_port": "GigabitEthernet0/1",
+          "left_port": "FastEthernet0/23",
           "right_device": "SW-CORE",
           "right_port": "FastEthernet0/4",
           "connection_type": 8100
@@ -15205,21 +14876,21 @@
           "left_port": "GigabitEthernet0/1",
           "right_device": "R-ACADEMIC",
           "right_port": "GigabitEthernet0/1",
-          "connection_type": 8101
+          "connection_type": 8100
         },
         {
           "left_device": "R-CORE",
           "left_port": "GigabitEthernet0/2",
           "right_device": "R-ADMIN",
           "right_port": "GigabitEthernet0/1",
-          "connection_type": 8101
+          "connection_type": 8100
         },
         {
           "left_device": "R-ACADEMIC",
           "left_port": "GigabitEthernet0/2",
           "right_device": "R-ADMIN",
           "right_port": "GigabitEthernet0/2",
-          "connection_type": 8101
+          "connection_type": 8100
         },
         {
           "left_device": "SW-SERVER",
@@ -15357,12 +15028,12 @@
       ],
       "hidden_devices": [
         {
-          "name": "Power Distribution Device9",
+          "name": "Power Distribution Device16",
           "model": "Power Distribution Device",
           "type": 45
         },
         {
-          "name": "Power Distribution Device10",
+          "name": "Power Distribution Device17",
           "model": "Power Distribution Device",
           "type": 45
         }

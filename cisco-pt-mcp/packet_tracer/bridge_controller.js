@@ -64,14 +64,25 @@ var DEVICE_TYPES = {
     "1841": 0, "1941": 0, "2620XM": 0, "2621XM": 0, "2811": 0,
     "2901": 0, "2911": 0, "Router-PT": 0, "Router-PT-Empty": 0,
     "ISR4321": 0, "ISR4331": 0,
-    "2950-24": 1, "2950T-24": 1, "2960-24TT": 1, "Switch-PT": 1, "Switch-PT-Empty": 1,
+    "2950-24": 1, "2950T-24": 1, "2960-24TT": 1, "2960-48TT": 1,
+    "Switch-PT": 1, "Switch-PT-Empty": 1,
     "3560-24PS": 16, "3650-24PS": 16, "IE-2000": 16,
-    "PC-PT": 8, "Laptop-PT": 18, "Server-PT": 9,
-    "Access Point-PT": 7, "PT-AP": 7, "AccessPoint-PT": 7, "CiscoAccessPoint-PT": 33,
+    "PC-PT": 8, "Laptop-PT": 17, "Server-PT": 9,
+    "Access Point-PT": 7, "PT-AP": 7, "AccessPoint-PT": 7,
+    "HomeGateway-PT": 33, "CiscoAccessPoint-PT": 33,
     "Tablet": 19, "Tablet-PT": 19, "TabletPC": 19, "Tablet PC": 19,
     "PDA": 20, "Smartphone": 20, "Wireless End Device": 21,
-    "Smart Door": 28, "Smart Light": 28, "Smoke Detector": 28, "Temperature Sensor": 28,
-    "Camera": 28, "Motion Sensor": 28, "Sprinkler": 28, "Smart Fan": 28
+    "AC": 28, "Appliance": 28, "Battery": 28, "Bluetooth Speaker": 28,
+    "Carbon Monoxide Detector": 28, "Ceiling Fan": 28, "Coffee Maker": 28,
+    "Door": 28, "Fan": 28, "Garage Door": 28, "Humidifier": 28,
+    "Lawn Sprinkler": 28, "Light": 28, "Motion Detector": 28, "Music Player": 28,
+    "Old Car": 28, "RFID Door": 28, "RFID Reader": 28, "Siren": 28,
+    "Smoke Detector": 28, "Solar Panel": 28, "Temperature Monitor": 28,
+    "Thermostat": 28, "Water Drain": 28, "Water Level Monitor": 28,
+    "Webcam": 28, "Window": 28,
+    "Smart Fan": 28, "Smart Light": 28, "Smart Door": 28, "Smart Blinds": 28,
+    "Temperature Sensor": 28, "Camera": 28, "Motion Sensor": 28, "Sprinkler": 28,
+    "CO Detector": 28, "Air Conditioner": 28, "Smart AC": 28
 };
 
 var LINK_TYPES = {
@@ -364,9 +375,10 @@ function invokeIpcOperationNoCallback(webViewId, operationId, operationType, pay
         }
 
         if (operationType === "send_cli_commands") {
-            var dev = ipc.network().getDevice(parsedPayload.device_name);
+            var cliDevName = parsedPayload.device_name || parsedPayload.device;
+            var dev = ipc.network().getDevice(cliDevName);
             if (!dev) {
-                dispatchResultToWebView(webView, operationId, false, {}, "Device not found: " + parsedPayload.device_name);
+                dispatchResultToWebView(webView, operationId, false, {}, "Device not found: " + cliDevName);
                 return;
             }
             var dt = dev.getType();
@@ -374,6 +386,12 @@ function invokeIpcOperationNoCallback(webViewId, operationId, operationType, pay
                 dev.skipBoot();
             }
             var commandSteps = parsedPayload.command_steps || [];
+            if (commandSteps.length === 0 && parsedPayload.commands && parsedPayload.commands.length > 0) {
+                var cliMode = parsedPayload.mode || "config";
+                for (var ci = 0; ci < parsedPayload.commands.length; ci++) {
+                    commandSteps.push({ command: String(parsedPayload.commands[ci]), mode: cliMode });
+                }
+            }
             var commandLogs = [];
             for (var i = 0; i < commandSteps.length; i++) {
                 var step = commandSteps[i];
@@ -388,7 +406,7 @@ function invokeIpcOperationNoCallback(webViewId, operationId, operationType, pay
             }
             dispatchResultToWebView(webView, operationId, true, {
                 sent: commandSteps.length,
-                device_name: parsedPayload.device_name,
+                device_name: cliDevName,
                 command_logs: commandLogs
             }, "");
             return;
@@ -1025,16 +1043,18 @@ function prepareModulesOnDevice(device, modulePlan) {
             }
         }
 
-        added = rootModule.addModuleAt(moduleId, slotIndex);
-        if (added !== true) {
-            throw "Failed to add module " + moduleId + " at slot " + slotIndex;
+        if (moduleId && moduleId !== "remove_only" && moduleId !== "none" && moduleId !== "") {
+            added = rootModule.addModuleAt(moduleId, slotIndex);
+            if (added !== true) {
+                throw "Failed to add module " + moduleId + " at slot " + slotIndex;
+            }
         }
 
         results.push({
-            module_id: moduleId,
+            module_id: moduleId || null,
             slot_index: slotIndex,
             removed_existing: removed,
-            added: true
+            added: added
         });
     }
 
@@ -1229,6 +1249,9 @@ function executeAdvancedOperation(operationType, payload) {
         if (operationType === "discover_runtime_capabilities") {
             return handledSuccess(discoverRuntimeCapabilities(payload || {}));
         }
+        if (operationType === "probe_device_creation") {
+            return handledSuccess(probeDeviceCreation(payload || {}));
+        }
         if (operationType === "configure_server_services") {
             return handledSuccess(configureAllServerServices(resolveNeoCampusProfile(payload), payload.services || []));
         }
@@ -1318,6 +1341,58 @@ function resolveNeoCampusProfile(payload) {
     };
 }
 
+function probeDeviceCreation(payload) {
+    var models = payload.models || [
+        "AC", "Appliance", "Battery", "Bluetooth Speaker",
+        "Carbon Monoxide Detector", "Ceiling Fan", "Coffee Maker",
+        "Door", "Fan", "Garage Door", "Humidifier",
+        "Lawn Sprinkler", "Light", "Motion Detector", "Music Player",
+        "Old Car", "RFID Door", "RFID Reader", "Siren",
+        "Smoke Detector", "Solar Panel", "Temperature Monitor",
+        "Thermostat", "Water Drain", "Water Level Monitor",
+        "Webcam", "Window"
+    ];
+    var typeCodes = payload.type_codes || [7, 8, 9, 17, 19, 20, 21, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40];
+    var probeX = intOrDefault(payload.x, 50);
+    var probeY = intOrDefault(payload.y, 50);
+    var workspace = ipc.appWindow().getActiveWorkspace().getLogicalWorkspace();
+    var results = [];
+    var workspaceMethods = describeObjectMethods(workspace);
+
+    for (var i = 0; i < typeCodes.length; i++) {
+        for (var j = 0; j < models.length; j++) {
+            var typeCode = typeCodes[i];
+            var model = models[j];
+            var entry = { type_code: typeCode, model: model, success: false, actual_model: "", error: "" };
+            try {
+                var name = workspace.addDevice(typeCode, model, probeX, probeY);
+                if (name) {
+                    var d = ipc.network().getDevice(name);
+                    if (d) {
+                        entry.success = true;
+                        entry.actual_model = String(d.getModel());
+                        entry.actual_type = d.getType ? d.getType() : -1;
+                        safeCall(workspace, "removeDevice", [name]);
+                    }
+                } else {
+                    entry.error = "addDevice returned falsy";
+                }
+            } catch (e) {
+                entry.error = String(e);
+            }
+            if (entry.success) {
+                results.push(entry);
+            }
+        }
+    }
+    return {
+        workspace_methods: workspaceMethods,
+        successful_combinations: results,
+        probed_type_codes: typeCodes,
+        probed_models: models
+    };
+}
+
 function discoverRuntimeCapabilities(payload) {
     var report = {
         workspace: describeObjectMethods(ipc.appWindow().getActiveWorkspace().getLogicalWorkspace()),
@@ -1403,22 +1478,22 @@ function configureAllServerServices(profile, requestedServices) {
     }
 
     if (includeAll || filter.dhcp) {
-        results.dhcp = configureDhcpService(profile);
+        try { results.dhcp = configureDhcpService(profile); } catch (e) { results.dhcp = {service:"dhcp",success:false,manual_steps:["Configure DHCP manually: "+String(e)],limitations:[]}; }
     }
     if (includeAll || filter.dns) {
-        results.dns = configureDnsService(profile);
+        try { results.dns = configureDnsService(profile); } catch (e) { results.dns = {service:"dns",success:false,manual_steps:["Configure DNS manually: "+String(e)],limitations:[]}; }
     }
     if (includeAll || filter.mail) {
-        results.mail = configureMailService(profile);
+        try { results.mail = configureMailService(profile); } catch (e) { results.mail = {service:"mail",success:false,manual_steps:["Configure Mail manually: "+String(e)],limitations:[]}; }
     }
     if (includeAll || filter.web) {
-        results.web = configureWebService(profile);
+        try { results.web = configureWebService(profile); } catch (e) { results.web = {service:"web",success:false,manual_steps:["Configure Web manually: "+String(e)],limitations:[]}; }
     }
     if (includeAll || filter.ftp) {
-        results.ftp = configureFtpService(profile);
+        try { results.ftp = configureFtpService(profile); } catch (e) { results.ftp = {service:"ftp",success:false,manual_steps:["Configure FTP manually: "+String(e)],limitations:[]}; }
     }
     if (includeAll || filter.iot) {
-        results.iot = configureIotService(profile);
+        try { results.iot = configureIotService(profile); } catch (e) { results.iot = {service:"iot",success:false,manual_steps:["Configure IoT manually: "+String(e)],limitations:[]}; }
     }
 
     for (var name in results) {
@@ -1454,7 +1529,12 @@ function configureDhcpService(profile) {
         limitations: []
     };
     var device = requireDevice(spec.device_name);
-    var dhcp = requireProcess(device, ["DhcpServer"]);
+    var dhcp = getProcessForDevice(device, ["DhcpServer"]);
+
+    if (!dhcp) {
+        result.limitations.push("DhcpServer process unavailable on " + spec.device_name + ". Configure DHCP pools manually in PT GUI > Services > DHCP.");
+        return result;
+    }
 
     dhcp.setEnable(true);
     result.enabled = safeBoolCall(dhcp, "isEnable");
@@ -1685,10 +1765,12 @@ function configureWebService(profile) {
     var httpsServer = getProcessForDevice(device, ["HttpsServer"]);
 
     httpServer.setEnable(true);
-    httpServer.setPageContents(spec.http_page_path, spec.http_content);
-    httpServer.setPageContents("/", spec.http_content);
+    var cleanPagePath = (spec.http_page_path || "index.html").replace(/^\/+/, "") || "index.html";
+    try { httpServer.setPageContents(cleanPagePath, spec.http_content); } catch (e) {}
+    try { httpServer.setPageContents("index.html", spec.http_content); } catch (e) {}
     result.http_enabled = safeBoolCall(httpServer, "isEnabled");
-    result.page_matches = safeStringCall(httpServer, "getPage", [spec.http_page_path]).indexOf(expectedText) >= 0;
+    result.page_matches = safeStringCall(httpServer, "getPage", [cleanPagePath]).indexOf(expectedText) >= 0
+        || safeStringCall(httpServer, "getPage", ["index.html"]).indexOf(expectedText) >= 0;
 
     if (httpsServer && httpsServer.setHttpsEnable) {
         httpsServer.setHttpsEnable(true);
@@ -2586,6 +2668,31 @@ function everyFindingSuccessful(findings) {
     return true;
 }
 
+function expandCandidateModels(models) {
+    var expanded = [];
+    var seen = {};
+    for (var i = 0; i < models.length; i++) {
+        var m = models[i];
+        var variants = [
+            m,
+            m.replace(/ /g, ""),
+            m.replace(/ /g, "_"),
+            m.replace(/ /g, "-"),
+            m.charAt(0).toUpperCase() + m.slice(1).toLowerCase(),
+            m.toLowerCase(),
+            m.toUpperCase()
+        ];
+        for (var v = 0; v < variants.length; v++) {
+            var vt = variants[v];
+            if (vt && !seen[vt]) {
+                seen[vt] = true;
+                expanded.push(vt);
+            }
+        }
+    }
+    return expanded;
+}
+
 function ensureDeviceFromCandidates(spec) {
     var device = ipc.network().getDevice(spec.name);
     if (device) {
@@ -2594,7 +2701,7 @@ function ensureDeviceFromCandidates(spec) {
 
     var workspace = ipc.appWindow().getActiveWorkspace().getLogicalWorkspace();
     var typeCodes = spec.candidate_type_codes || [];
-    var models = spec.candidate_models || [];
+    var models = expandCandidateModels(spec.candidate_models || []);
     for (var i = 0; i < typeCodes.length; i++) {
         for (var j = 0; j < models.length; j++) {
             try {

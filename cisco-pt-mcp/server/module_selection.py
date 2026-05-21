@@ -64,7 +64,8 @@ def plan_device_modules(
     for index, requirement in enumerate(requirements):
         slot_index = _resolve_slot_index(requirement, index, used_slots)
         module_id = str(requirement.get("module_id") or "").strip()
-        if not module_id:
+        is_remove_only = module_id in {"remove_only", "none"}
+        if not module_id and not is_remove_only:
             module_id = _select_best_module(
                 requirement=requirement,
                 available_module_ids=available_module_ids,
@@ -79,6 +80,8 @@ def plan_device_modules(
                 "remove_existing": bool(requirement.get("remove_existing", True)),
             }
         )
+        if is_remove_only:
+            continue
         module_meta = validator.get_module_meta(module_id)
         if not module_meta:
             continue
@@ -125,12 +128,39 @@ def _infer_module_requirements(
     seen_keys: set[tuple[str, ...]] = set()
 
     role_template = str(device.get("role_template") or "").strip().lower()
-    if role_template == "wireless_client" and "Wireless0" not in base_ports:
+    has_wireless_role = role_template == "wireless_client"
+
+    if has_wireless_role and "Wireless0" not in base_ports:
         wireless_standard = _normalize_wireless_standard(device)
         tags = ["wireless"]
+        preferred = ["802.11ac", "5ghz"]
         if wireless_standard:
             tags.append(wireless_standard)
-        _append_requirement(inferred, seen_keys, {"required_tags": tags, "slot_index": 0})
+            preferred = []
+        _append_requirement(inferred, seen_keys, {"required_tags": tags, "preferred_tags": preferred, "slot_index": 0})
+
+    pc_categories = {"pc", "laptop"}
+    device_category = str(device.get("category") or "").strip().lower()
+    is_pc_class = device_category in pc_categories or str(resolved_model or "").startswith("PC-PT") or str(resolved_model or "").startswith("Laptop-PT")
+    has_explicit_module_requirements = bool(device.get("module_requirements"))
+    if is_pc_class and not has_wireless_role and not has_explicit_module_requirements and "Wireless0" not in base_ports:
+        needs_wireless_link = any(
+            str(link.get("port_preference") or "").strip().lower() in {"wireless", "wifi"}
+            or str(link.get("explicit_port") or "").strip().lower().startswith("wireless")
+            for link in incident_links
+        )
+        if not needs_wireless_link:
+            needs_gigabit = any(
+                str(link.get("port_preference") or "").strip().lower() in {"gigabit", "gig", "uplink"}
+                or str(link.get("explicit_port") or "").strip().lower().startswith("gigabitethernet")
+                for link in incident_links
+            )
+            if needs_gigabit and not any(p.lower().startswith("gigabitethernet") for p in base_ports):
+                _append_requirement(inferred, seen_keys, {
+                    "required_tags": ["wired", "copper", "gigabit"],
+                    "slot_index": 0,
+                    "remove_existing": True,
+                })
 
     wan_access = _normalize_wan_access(device)
     if wan_access and "Cellular0" not in base_ports:

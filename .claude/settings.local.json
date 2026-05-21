@@ -10,7 +10,11 @@
       "Bash(where python *)",
       "Bash(py -3.11 -m server.main --http-only)",
       "Bash(curl *)",
-      "Bash(taskkill //F //FI \"IMAGENAME eq python.exe\")"
+      "Bash(taskkill //F //FI \"IMAGENAME eq python.exe\")",
+      "Bash(Test-Path *)",
+      "PowerShell(Get-ChildItem *)",
+      "PowerShell(Select-String *)",
+      "PowerShell(Stop-Process *)"
     ]
   }
 }
